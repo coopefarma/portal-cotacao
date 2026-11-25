@@ -476,6 +476,18 @@ input[type=checkbox].sel{width:20px;height:20px;accent-color:#15a563;cursor:poin
   </div>
 </div>
 
+<!-- MODAL CONFIRMAÇÃO DE AVISO AO CLIENTE (antes de registrar encomenda) -->
+<div class="modal" id="modal-aviso">
+  <div class="modal-box" style="max-width:420px;text-align:center">
+    <h3 style="margin-bottom:10px">Antes de registrar</h3>
+    <div style="font-size:15px;font-weight:600;color:#1e293b;line-height:1.5">O cliente foi avisado do <b>valor</b> e de que o produto chegará <b>amanhã ou daqui a alguns dias</b>?</div>
+    <div class="modal-acoes" style="justify-content:center;margin-top:22px">
+      <button class="btn btn-danger" style="min-width:120px" onclick="respAviso(false)">Não</button>
+      <button class="btn btn-primary" style="min-width:120px" onclick="respAviso(true)">Sim</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
@@ -795,6 +807,15 @@ async function salvarEncomenda(){
   const cliente = $('e-cliente').value.trim(), produto = $('e-produto').value.trim();
   if(!cliente){ toast('Informe o cliente', true); $('e-cliente').focus(); return; }
   if(!produto){ toast('Informe o produto', true); $('e-produto').focus(); return; }
+  $('modal-aviso').classList.add('show');
+}
+function respAviso(sim){
+  $('modal-aviso').classList.remove('show');
+  if(sim){ gravarEncomenda(); return; }
+  toast('Avise o cliente sobre o valor e o prazo de chegada antes de registrar a encomenda.', true);
+}
+async function gravarEncomenda(){
+  const cliente = $('e-cliente').value.trim(), produto = $('e-produto').value.trim();
   const btn = $('btn-enc'); btn.disabled = true; btn.innerHTML = 'Salvando...';
   const { error } = await sb.from('fe_encomendas').insert({
     cliente, produto: produto.toUpperCase(),
