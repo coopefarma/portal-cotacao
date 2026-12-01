@@ -231,6 +231,34 @@ input.ro-mk.vazio{color:#94a3b8;font-weight:600}
 .eco{background:#fff3cd;color:#856404;border-radius:9px;padding:9px 13px;font-size:12px;font-weight:700;margin-top:10px;text-align:center}
 #frame-cupom{position:fixed;width:0;height:0;border:0;visibility:hidden}
 .rodape{text-align:center;color:#94a3b8;font-size:11px;padding:22px 12px}
+/* ── OFERTAS / RELATÓRIOS ── */
+.b-laranja{background:#ffedd5;color:#9a3412}
+#modal-oferta .modal-box{max-width:960px}
+.of-add{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.of-add input{flex:1;min-width:220px;padding:12px 14px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:15px;font-family:'Inter',sans-serif;outline:none}
+.of-add input:focus{border-color:#15a563}
+.of-res{border:1px solid #e2e8f0;border-radius:10px;margin-top:6px;max-height:230px;overflow-y:auto;background:#fff}
+.of-res div{padding:8px 12px;font-size:13px;cursor:pointer;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;gap:10px}
+.of-res div:hover{background:#f0faf5}
+.of-lote{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:#64748b;font-weight:600;margin:12px 0 8px}
+.of-lote input{width:80px;padding:7px 9px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;text-align:right}
+.tbl input.of-preco{width:96px;padding:7px 8px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:14px;text-align:right;font-family:'Inter',sans-serif;outline:none;font-weight:700;color:#b3161f}
+.tbl input.of-preco:focus{border-color:#15a563}
+.tbl input.of-preco.erro{border-color:#e8112d;background:#fff5f5}
+.of-aviso{font-size:11px;font-weight:700}
+.of-aviso.neg{color:#b3161f}.of-aviso.ok{color:#15803d}
+.of-conflito{background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px 12px;font-size:13px;color:#7f1d1d;margin-top:10px}
+.tbl tr.of-click{cursor:pointer}
+.tbl tr.of-click:hover td{background:#f0faf5}
+.tbl tfoot td{font-weight:800;background:#f8fafc;border-top:2px solid #e2e8f0;padding:12px}
+.tbl tr.rl-grupo td{background:#f0faf5;font-weight:700;border-top:2px solid #d1fae5}
+.tbl tr.rl-item td{font-size:12px;color:#334155}
+.tbl tr.rl-item td:first-child{padding-left:26px}
+.rl-barra{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.rl-barra .field{margin-bottom:0}
+.rl-barra .field input{padding:10px 12px;font-size:14px}
+.rl-acoes{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+@media(max-width:760px){.tbl tfoot,.tbl tfoot tr,.tbl tfoot td{display:block;width:100%}.tbl tfoot td{display:flex;justify-content:space-between}.tbl tfoot td:before{content:attr(data-l);font-size:11px;color:#94a3b8;text-transform:uppercase}.tbl tr.rl-item td:first-child{padding-left:13px}}
 </style>
 </head>
 <body>
@@ -257,6 +285,10 @@ input.ro-mk.vazio{color:#94a3b8;font-weight:600}
   <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
   <symbol id="i-cupom" viewBox="0 0 24 24"><path d="M4 2v20l2-1.5L8 22l2-1.5L12 22l2-1.5L16 22l2-1.5L20 22V2l-2 1.5L16 2l-2 1.5L12 2l-2 1.5L8 2 6 3.5 4 2z"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></symbol>
   <symbol id="i-cadeado" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-oferta" viewBox="0 0 24 24"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><path d="M7 7h.01"/></symbol>
+  <symbol id="i-relat" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4"/><path d="M12 16V8"/><path d="M17 16v-7"/></symbol>
+  <symbol id="i-imprimir" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
 </svg>
 
 <!-- ══════════════ LOGIN ══════════════ -->
@@ -299,6 +331,8 @@ input.ro-mk.vazio{color:#94a3b8;font-weight:600}
   <button data-p="vendas"  onclick="irPara('vendas')"><svg class="ic ic-18"><use href="#i-venda"/></svg> Vendas</button>
   <button data-p="cadastro" onclick="irPara('cadastro')"><svg class="ic ic-18"><use href="#i-cadastro"/></svg> Cadastro</button>
   <button data-p="mov"     onclick="irPara('mov')"><svg class="ic ic-18"><use href="#i-mov"/></svg> Movimentos</button>
+  <button data-p="ofertas" onclick="irPara('ofertas')"><svg class="ic ic-18"><use href="#i-oferta"/></svg> Ofertas</button>
+  <button data-p="relat"   onclick="irPara('relat')"><svg class="ic ic-18"><use href="#i-relat"/></svg> Relatórios</button>
 </div>
 
 <div class="main">
@@ -450,8 +484,96 @@ input.ro-mk.vazio{color:#94a3b8;font-weight:600}
   <div id="tbl-mov"></div>
 </div>
 
+<!-- ══════════════ OFERTAS ══════════════ -->
+<div class="page" id="p-ofertas">
+  <div class="page-title"><svg class="ic ic-22"><use href="#i-oferta"/></svg> Ofertas</div>
+  <div class="page-sub">Cadastre a oferta com prazo e produtos. No início do prazo o preço promocional entra sozinho; no fim, sai de todos os produtos de uma vez. A oferta fica guardada para consulta e pode ser reativada.</div>
+
+  <div id="of-setup" class="hidden"></div>
+  <div class="kpis" id="kpis-ofertas"></div>
+
+  <div class="filtros">
+    <div class="chips" id="of-chips"></div>
+    <input type="search" id="of-busca" placeholder="Buscar oferta ou produto…" oninput="renderOfertas()"/>
+    <button class="btn btn-primary" onclick="novaOferta()"><svg class="ic"><use href="#i-mais"/></svg> Nova oferta</button>
+  </div>
+
+  <div id="tbl-ofertas"></div>
+</div>
+
+<!-- ══════════════ RELATÓRIOS ══════════════ -->
+<div class="page" id="p-relat">
+  <div class="page-title"><svg class="ic ic-22"><use href="#i-relat"/></svg> Relatórios</div>
+  <div class="page-sub">Vendas por período (resumido por produto ou detalhado venda a venda) e resultado de cada oferta.</div>
+
+  <div class="chips" style="margin-bottom:16px">
+    <button class="chip on" id="rl-tab-vendas" onclick="relTab('vendas')"><svg class="ic"><use href="#i-venda"/></svg> Vendas</button>
+    <button class="chip" id="rl-tab-ofertas" onclick="relTab('ofertas')"><svg class="ic"><use href="#i-oferta"/></svg> Ofertas</button>
+  </div>
+
+  <div id="rl-vendas">
+    <div class="card">
+      <h3><svg class="ic ic-18"><use href="#i-venda"/></svg> Relatório de vendas</h3>
+      <div class="rl-barra">
+        <div class="field"><label>Data inicial</label><input type="date" id="rl-de"/></div>
+        <div class="field"><label>Data final</label><input type="date" id="rl-ate"/></div>
+        <div class="field"><label>Forma</label>
+          <div class="chips">
+            <button class="chip on" id="rl-vis-res" onclick="relVisao('resumido')">Resumido</button>
+            <button class="chip" id="rl-vis-det" onclick="relVisao('detalhado')">Detalhado</button>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="gerarRelVendas()"><svg class="ic"><use href="#i-check"/></svg> OK</button>
+      </div>
+      <div class="chips" style="margin-top:12px">
+        <button class="chip" onclick="relAtalho('hoje')">Hoje</button>
+        <button class="chip" onclick="relAtalho('7')">Últimos 7 dias</button>
+        <button class="chip" onclick="relAtalho('mes')">Este mês</button>
+        <button class="chip" onclick="relAtalho('mesant')">Mês anterior</button>
+      </div>
+    </div>
+    <div id="rl-v-res"></div>
+  </div>
+
+  <div id="rl-ofertas" class="hidden">
+    <div id="rl-o-res"></div>
+  </div>
+</div>
+
 </div>
 <div class="rodape">Vendas Avulso — Drogaria Florânia · dados em tempo real</div>
+
+<!-- ══════════════ MODAL OFERTA ══════════════ -->
+<div class="modal" id="modal-oferta">
+  <div class="modal-box">
+    <h3><svg class="ic ic-20"><use href="#i-oferta"/></svg> <span id="mo-titulo">Nova oferta</span></h3>
+    <div class="msub" id="mo-sub">Nome, prazo e os produtos com o preço da oferta.</div>
+    <div class="field"><label>Nome da oferta</label><input id="mo-nome" placeholder="Ex.: Semana do Body Splash"/></div>
+    <div class="row2">
+      <div class="field"><label>Data de início</label><input type="date" id="mo-ini"/></div>
+      <div class="field"><label>Data de fim</label><input type="date" id="mo-fim"/><div class="hint">A oferta vale até o fim deste dia. Depois disso os preços promocionais saem sozinhos.</div></div>
+    </div>
+    <div id="mo-editavel">
+      <div class="field" style="margin-bottom:0"><label>Adicionar produto</label>
+        <div class="of-add">
+          <input id="mo-busca" placeholder="Bipe o código ou digite o nome e tecle Enter…" autocomplete="off"
+            oninput="ofBuscar(false)" onkeydown="if(event.key==='Enter'){event.preventDefault();ofBuscar(true)}"/>
+        </div>
+        <div id="mo-res" class="of-res hidden"></div>
+      </div>
+      <div class="of-lote">Desconto igual para todos:
+        <input type="number" id="mo-pct" min="0" max="99" step="0.5" placeholder="%"/>
+        <button class="btn btn-outline btn-sm" onclick="ofAplicarPct()">Aplicar % sobre o preço normal</button>
+      </div>
+    </div>
+    <div id="mo-itens"></div>
+    <div id="mo-conflito"></div>
+    <div class="modal-acoes">
+      <button class="btn btn-outline" onclick="fechar('modal-oferta')"><svg class="ic"><use href="#i-x"/></svg> <span id="mo-cancelar">Cancelar</span></button>
+      <button class="btn btn-primary" id="mo-salvar" onclick="salvarOferta()"><svg class="ic"><use href="#i-check"/></svg> Salvar oferta</button>
+    </div>
+  </div>
+</div>
 
 <!-- ══════════════ MODAL PRODUTO ══════════════ -->
 <div class="modal" id="modal-prod">
@@ -800,6 +922,8 @@ function irPara(p){
   if(p === 'vendas'){ setTimeout(()=>$('vnd-cod').focus(), 120); renderVendasHoje(); }
   if(p === 'mov') renderMov();
   if(p === 'estoque') renderEstoque();
+  if(p === 'ofertas') atualizarOfertasTela();
+  if(p === 'relat') prepararRelatorios();
 }
 
 /* ══════════════ CARGA DE DADOS ══════════════ */
@@ -875,13 +999,16 @@ function textoPeriodo(){
   return (de ? dBR(de) : 'início') + ' a ' + (ate ? dBR(ate) : 'hoje');
 }
 async function carregarTudo(){
-  await Promise.all([carregarProdutos(), carregarMovimentos()]);
+  await Promise.all([carregarProdutos(), carregarMovimentos(), carregarOfertas()]);
+  if(await sincronizarOfertas()) await carregarProdutos();
   renderEstoque(); renderMov(); renderVendasHoje();
 }
 function ligarRealtime(){
   sb.channel('ea-live')
     .on('postgres_changes', {event:'*', schema:'public', table:'ea_produtos'},   async () => { await carregarProdutos(); renderEstoque(); })
     .on('postgres_changes', {event:'*', schema:'public', table:'ea_movimentos'}, async () => { await carregarMovimentos(); renderMov(); renderVendasHoje(); })
+    .on('postgres_changes', {event:'*', schema:'public', table:'ea_ofertas'},      async () => { await carregarOfertas(); if($('p-ofertas').classList.contains('ativo')) renderOfertas(); })
+    .on('postgres_changes', {event:'*', schema:'public', table:'ea_oferta_itens'}, async () => { await carregarOfertas(); if($('p-ofertas').classList.contains('ativo')) renderOfertas(); })
     .subscribe();
 }
 
@@ -987,7 +1114,10 @@ function renderEstoque(){
 /* ══════════════ PRODUTO — CRUD ══════════════ */
 async function inserirMovimento(m){
   const reg = Object.assign({usuario: meuNome()}, m);
-  const { error } = await sb.from('ea_movimentos').insert(reg);
+  if(!OFERTAS_OK || !reg.oferta_id) delete reg.oferta_id;
+  let { error } = await sb.from('ea_movimentos').insert(reg);
+  /* banco sem a coluna oferta_id (SQL novo ainda não rodado): grava sem ela — a venda nunca pode se perder */
+  if(error && 'oferta_id' in reg){ delete reg.oferta_id; ({ error } = await sb.from('ea_movimentos').insert(reg)); }
   if(error) console.warn('movimento:', error.message);
 }
 async function ajustarEstoque(produtoId, delta){
@@ -1574,7 +1704,7 @@ function porNoCarrinho(p){
   if(item) item.qtd = jaTem + 1;
   else carrinho.push({id:p.id, descricao:p.descricao, codigo:p.codigo_barras||'', unidade:un,
                       qtd:1, preco:precoDeVenda(p), precoNormal:nz(p.preco_venda),
-                      promo:temPromo(p), custo:nz(p.preco_custo)});
+                      promo:temPromo(p), custo:nz(p.preco_custo), ofertaId:ofertaDoProduto(p)});
   renderCarrinho();
 }
 function renderCarrinho(){
@@ -1632,6 +1762,25 @@ async function finalizarVenda(){
 
   /* confere o saldo mais recente do banco — outro terminal pode ter vendido no meio */
   await carregarProdutos();
+  /* oferta pode ter terminado com o carrinho aberto — confere antes de gravar */
+  if(OFERTAS_OK){
+    await carregarOfertas();
+    if(await sincronizarOfertas()) await carregarProdutos();
+    const mudaram = [];
+    carrinho.forEach(i => {
+      if(!i.ofertaId) return;
+      const o = OFERTAS.find(x => x.id === i.ofertaId);
+      if(o && statusOferta(o) === 'vigente') return;
+      const p = PRODUTOS.find(x => x.id === i.id); if(!p) return;
+      i.preco = precoDeVenda(p); i.precoNormal = nz(p.preco_venda); i.promo = temPromo(p); i.ofertaId = ofertaDoProduto(p);
+      mudaram.push(i.descricao);
+    });
+    if(mudaram.length){
+      renderCarrinho(); btn.disabled = false;
+      toast('A oferta terminou — preço voltou ao normal em: ' + mudaram.join(', ') + '. Confira e finalize de novo.', true);
+      return;
+    }
+  }
   const semEstoque = carrinho.filter(i => { const p = PRODUTOS.find(x=>x.id===i.id); return !p || nz(i.qtd) > nz(p.estoque); });
   if(semEstoque.length){
     renderCarrinho();
@@ -1650,7 +1799,7 @@ async function finalizarVenda(){
       await ajustarEstoque(i.id, -nz(i.qtd));
       await inserirMovimento({produto_id:i.id, descricao:i.descricao, tipo:'venda', quantidade:nz(i.qtd),
         preco_unit:nz(i.preco), total:nz(i.qtd)*nz(i.preco), custo_unit:nz(i.custo),
-        pagamento:pag, cliente:cli, venda_id:vid,
+        pagamento:pag, cliente:cli, venda_id:vid, oferta_id:i.ofertaId || null,
         observacao: nz(i.preco) < nz(i.precoNormal) ? ('Promoção — de ' + brl(i.precoNormal)) : null});
       total += nz(i.qtd)*nz(i.preco);
     }
@@ -1900,6 +2049,655 @@ async function estornar(id){
   toast('Movimento estornado');
 }
 
+/* ══════════════ OFERTAS ══════════════ */
+/* Regras:
+   - vigente  = data_inicio <= hoje <= data_fim e não encerrada à mão
+   - ao ficar vigente, grava preco_promo de cada item no produto (uma vez: flag "aplicada")
+   - ao passar do fim (ou "Encerrar agora"), zera preco_promo dos itens — só se o preço do
+     produto ainda for o da oferta (não apaga promoção que alguém trocou depois) e se o produto
+     não estiver em outra oferta vigente
+   - quem faz isso é qualquer tela aberta do app: ao carregar, a cada 5 min e antes de finalizar venda */
+let OFERTAS = [], OFERTA_ITENS = [], OFERTA_VENDAS = [], OFERTAS_OK = false;
+let ofEdit = null;
+let ofFiltro = 'vigente';
+let sincronizando = false;
+const hojeYMD = () => ymd(new Date());
+const igual = (a, b) => Math.abs(nz(a) - nz(b)) < 0.005;
+
+async function buscarTudo(montar){
+  const tudo = [];
+  for(let i = 0; i < 50000; i += 1000){
+    const { data, error } = await montar().range(i, i + 999);
+    if(error) return { data: tudo, error };
+    tudo.push(...(data || []));
+    if(!data || data.length < 1000) break;
+  }
+  return { data: tudo, error: null };
+}
+function statusOferta(o){
+  const h = hojeYMD();
+  if(o.encerrada || o.data_fim < h) return 'encerrada';
+  if(o.data_inicio > h) return 'agendada';
+  return 'vigente';
+}
+const itensDa = id => OFERTA_ITENS.filter(i => i.oferta_id === id);
+function badgeOferta(st){
+  return st === 'vigente' ? '<span class="badge b-verde">vigente</span>'
+       : st === 'agendada' ? '<span class="badge b-azul">agendada</span>'
+       : '<span class="badge b-cinza">encerrada</span>';
+}
+function diasEntre(a, b){ return Math.round((dataLocal(b) - dataLocal(a)) / 86400000); }
+
+async function carregarOfertas(){
+  const a = await sb.from('ea_ofertas').select('*').order('data_inicio', {ascending:false});
+  if(a.error){
+    OFERTAS_OK = false; OFERTAS = []; OFERTA_ITENS = []; OFERTA_VENDAS = [];
+    console.warn('ea_ofertas:', a.error.message);
+    return;
+  }
+  const [b, c] = await Promise.all([
+    buscarTudo(() => sb.from('ea_oferta_itens').select('*').order('descricao')),
+    buscarTudo(() => sb.from('ea_movimentos').select('oferta_id,produto_id,quantidade,total').eq('tipo','venda').not('oferta_id','is',null))
+  ]);
+  OFERTAS_OK = true;
+  OFERTAS = a.data || [];
+  OFERTA_ITENS = b.data || [];
+  OFERTA_VENDAS = c.error ? [] : (c.data || []);
+}
+function vendasDaOferta(id){
+  const v = OFERTA_VENDAS.filter(m => m.oferta_id === id);
+  return { qtd: v.reduce((s,m)=>s+nz(m.quantidade),0), valor: v.reduce((s,m)=>s+nz(m.total),0), n: v.length };
+}
+function precosVigentes(excetoId){
+  const mp = new Map();
+  OFERTAS.filter(o => o.id !== excetoId && statusOferta(o) === 'vigente')
+    .forEach(o => itensDa(o.id).forEach(i => mp.set(i.produto_id, {preco: nz(i.preco_promo), oferta: o})));
+  return mp;
+}
+async function gravarPromo(produtoId, valor){
+  const { error } = await sb.from('ea_produtos').update({preco_promo: valor, updated_at: new Date().toISOString()}).eq('id', produtoId);
+  if(error){ console.warn('preco_promo:', error.message); return false; }
+  const p = PRODUTOS.find(x => x.id === produtoId); if(p) p.preco_promo = valor;
+  return true;
+}
+/* tira o preço da oferta dos produtos (respeita outra oferta vigente e preço trocado à mão) */
+async function retirarPrecos(oferta, itens){
+  const vig = precosVigentes(oferta.id);
+  let n = 0;
+  for(const i of itens){
+    const p = PRODUTOS.find(x => x.id === i.produto_id); if(!p) continue;
+    if(!igual(p.preco_promo, i.preco_promo)) continue;
+    const outra = vig.get(i.produto_id);
+    if(await gravarPromo(p.id, outra ? outra.preco : 0)) n++;
+  }
+  return n;
+}
+async function aplicarPrecos(oferta){
+  let n = 0;
+  for(const i of itensDa(oferta.id)){
+    const p = PRODUTOS.find(x => x.id === i.produto_id); if(!p) continue;
+    if(igual(p.preco_promo, i.preco_promo)) continue;
+    if(await gravarPromo(p.id, nz(i.preco_promo))) n++;
+  }
+  return n;
+}
+async function sincronizarOfertas(){
+  if(!OFERTAS_OK || sincronizando || !sessao) return false;
+  sincronizando = true;
+  let mudou = false;
+  try {
+    const h = hojeYMD(), agora = new Date().toISOString();
+    for(const o of OFERTAS.filter(o => !o.encerrada && o.data_fim < h)){
+      if(o.aplicada) await retirarPrecos(o, itensDa(o.id));
+      const { error } = await sb.from('ea_ofertas').update({encerrada:true, encerrada_em:agora, updated_at:agora}).eq('id', o.id);
+      if(!error){ o.encerrada = true; o.encerrada_em = agora; mudou = true; }
+    }
+    for(const o of OFERTAS.filter(o => !o.aplicada && statusOferta(o) === 'vigente')){
+      await aplicarPrecos(o);
+      const { error } = await sb.from('ea_ofertas').update({aplicada:true, updated_at:agora}).eq('id', o.id);
+      if(!error){ o.aplicada = true; mudou = true; }
+    }
+  } finally { sincronizando = false; }
+  return mudou;
+}
+function ofertaDoProduto(p){
+  if(!OFERTAS_OK || !temPromo(p)) return null;
+  for(const o of OFERTAS){
+    if(statusOferta(o) !== 'vigente') continue;
+    const i = OFERTA_ITENS.find(x => x.oferta_id === o.id && x.produto_id === p.id);
+    if(i && igual(i.preco_promo, p.preco_promo)) return o.id;
+  }
+  return null;
+}
+async function atualizarOfertasTela(){
+  await carregarOfertas();
+  if(await sincronizarOfertas()){ await carregarProdutos(); renderEstoque(); }
+  renderOfertas();
+}
+
+function renderOfertas(){
+  const setup = $('of-setup');
+  if(!OFERTAS_OK){
+    setup.classList.remove('hidden');
+    setup.innerHTML = '<div class="aviso-dup"><b>Falta criar as tabelas de ofertas no Supabase.</b><br/>Abra o arquivo <b>supabase-vendas-avulso-ofertas.sql</b>, cole no Supabase → SQL Editor → Run e recarregue esta página.</div>';
+    $('kpis-ofertas').innerHTML = ''; $('of-chips').innerHTML = ''; $('tbl-ofertas').innerHTML = '';
+    return;
+  }
+  setup.classList.add('hidden');
+  const cont = {vigente:0, agendada:0, encerrada:0};
+  OFERTAS.forEach(o => cont[statusOferta(o)]++);
+  const prodVig = new Set();
+  OFERTAS.filter(o => statusOferta(o)==='vigente').forEach(o => itensDa(o.id).forEach(i => prodVig.add(i.produto_id)));
+  $('kpis-ofertas').innerHTML = `
+    <div class="kpi"><div class="lab">Vigentes</div><div class="val">${cont.vigente}</div><div class="sub">${prodVig.size} produto(s) em oferta agora</div></div>
+    <div class="kpi azul"><div class="lab">Agendadas</div><div class="val">${cont.agendada}</div><div class="sub">entram sozinhas no início do prazo</div></div>
+    <div class="kpi ouro"><div class="lab">Encerradas</div><div class="val">${cont.encerrada}</div><div class="sub">guardadas para consulta e reativação</div></div>`;
+  const ops = [['vigente','Vigentes'],['agendada','Agendadas'],['encerrada','Encerradas'],['','Todas']];
+  $('of-chips').innerHTML = ops.map(([v,t]) => `<button class="chip ${ofFiltro===v?'on':''}" onclick="ofFiltro='${v}';renderOfertas()">${t} <b>${v?cont[v]:OFERTAS.length}</b></button>`).join('');
+
+  const q = norm($('of-busca').value);
+  const h = hojeYMD();
+  let lista = OFERTAS.filter(o => !ofFiltro || statusOferta(o) === ofFiltro);
+  if(q) lista = lista.filter(o => norm(o.nome).includes(q) || itensDa(o.id).some(i => norm(i.descricao).includes(q)));
+  if(!lista.length){
+    $('tbl-ofertas').innerHTML = `<div class="vazio">Nenhuma oferta ${ofFiltro ? ({vigente:'vigente',agendada:'agendada',encerrada:'encerrada'})[ofFiltro] : 'cadastrada'}${q?' com essa busca':''}.<br/><small>Clique em <b>Nova oferta</b> para cadastrar.</small></div>`;
+    return;
+  }
+  $('tbl-ofertas').innerHTML = `
+  <table class="tbl">
+    <thead><tr><th>Oferta</th><th>Prazo</th><th>Status</th><th class="num">Produtos</th><th class="num">Vendido</th><th class="acao"></th></tr></thead>
+    <tbody>${lista.map(o => {
+      const st = statusOferta(o), it = itensDa(o.id), v = vendasDaOferta(o.id);
+      let prazo = '';
+      if(st === 'vigente'){ const d = diasEntre(h, o.data_fim); prazo = d === 0 ? 'termina hoje' : 'termina em ' + d + ' dia(s)'; }
+      else if(st === 'agendada'){ const d = diasEntre(h, o.data_inicio); prazo = 'começa em ' + d + ' dia(s)'; }
+      else prazo = o.encerrada_em && o.data_fim >= h ? 'encerrada à mão em ' + dataBR(o.encerrada_em).slice(0,10) : 'terminou';
+      return `<tr>
+        <td class="full" data-l="Oferta"><span class="prod">${esc(o.nome)}</span>
+          <div style="font-size:12px;color:#94a3b8">${esc(it.slice(0,3).map(i=>i.descricao).join(' · '))}${it.length>3?' · +' + (it.length-3):''}</div></td>
+        <td data-l="Prazo"><span class="mono">${dBR(o.data_inicio)} → ${dBR(o.data_fim)}</span><div style="font-size:11px;color:#94a3b8">${prazo}</div></td>
+        <td data-l="Status">${badgeOferta(st)}</td>
+        <td class="num" data-l="Produtos">${it.length}</td>
+        <td class="num" data-l="Vendido"><b>${brl(v.valor)}</b><div style="font-size:11px;color:#94a3b8">${qtdTxt(v.qtd)} un.</div></td>
+        <td class="acao" data-l="Ações"><div class="acoes">
+          <button class="btn btn-outline btn-sm" onclick="abrirOferta('${o.id}')" title="${st==='encerrada'?'Ver':'Editar'}"><svg class="ic"><use href="#i-${st==='encerrada'?'busca':'editar'}"/></svg></button>
+          <button class="btn btn-outline btn-sm" onclick="relOfertaDe('${o.id}')" title="Relatório de vendas da oferta"><svg class="ic"><use href="#i-relat"/></svg></button>
+          ${st==='vigente' ? `<button class="btn btn-warn btn-sm" onclick="encerrarOferta('${o.id}')" title="Encerrar agora"><svg class="ic"><use href="#i-x"/></svg> Encerrar</button>` : ''}
+          ${st==='encerrada' ? `<button class="btn btn-primary btn-sm" onclick="reativarOferta('${o.id}')" title="Reativar com novo prazo"><svg class="ic"><use href="#i-play"/></svg> Reativar</button>` : ''}
+          ${st!=='vigente' && !v.n ? `<button class="btn btn-danger btn-sm" onclick="excluirOferta('${o.id}')" title="Excluir"><svg class="ic"><use href="#i-lixo"/></svg></button>` : ''}
+        </div></td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table>`;
+}
+
+/* ── formulário da oferta ── */
+function itemDoProduto(p, precoPromo){
+  return {produto_id:p.id, descricao:p.descricao, codigo:p.codigo_barras||'', preco_normal:nz(p.preco_venda),
+          preco_promo: precoPromo == null ? '' : nz(precoPromo), custo:nz(p.preco_custo)};
+}
+function abrirModalOferta(dados, titulo, sub, somenteLeitura){
+  ofEdit = dados;
+  ofEdit.somenteLeitura = !!somenteLeitura;
+  $('mo-titulo').textContent = titulo;
+  $('mo-sub').textContent = sub;
+  $('mo-nome').value = dados.nome || '';
+  $('mo-ini').value = dados.data_inicio || '';
+  $('mo-fim').value = dados.data_fim || '';
+  ['mo-nome','mo-ini','mo-fim'].forEach(id => $(id).disabled = !!somenteLeitura);
+  $('mo-editavel').classList.toggle('hidden', !!somenteLeitura);
+  $('mo-salvar').classList.toggle('hidden', !!somenteLeitura);
+  $('mo-cancelar').textContent = somenteLeitura ? 'Fechar' : 'Cancelar';
+  $('mo-busca').value = ''; $('mo-res').classList.add('hidden'); $('mo-pct').value = '';
+  $('mo-conflito').innerHTML = '';
+  renderItensOferta();
+  $('modal-oferta').classList.add('show');
+  if(!somenteLeitura) setTimeout(() => $(dados.nome ? 'mo-busca' : 'mo-nome').focus(), 120);
+}
+function novaOferta(){
+  if(!soGestor()) return;
+  if(!OFERTAS_OK){ toast('Rode primeiro o SQL das ofertas no Supabase', true); return; }
+  abrirModalOferta({id:null, origem_id:null, nome:'', data_inicio:hojeYMD(), data_fim:'', itens:[]},
+    'Nova oferta', 'Nome, prazo e os produtos com o preço da oferta.');
+}
+function dadosDaOferta(o){
+  return itensDa(o.id).map(i => {
+    const p = PRODUTOS.find(x => x.id === i.produto_id);
+    return p ? itemDoProduto(p, i.preco_promo)
+             : {produto_id:i.produto_id, descricao:i.descricao + ' (excluído do cadastro)', codigo:'', preco_normal:nz(i.preco_normal), preco_promo:nz(i.preco_promo), custo:0, removido:true};
+  });
+}
+function abrirOferta(id){
+  if(!soGestor()) return;
+  const o = OFERTAS.find(x => x.id === id); if(!o) return;
+  const st = statusOferta(o);
+  const leitura = st === 'encerrada';
+  abrirModalOferta({id:o.id, origem_id:o.origem_id, nome:o.nome, data_inicio:o.data_inicio, data_fim:o.data_fim, itens:dadosDaOferta(o)},
+    leitura ? o.nome : 'Editar oferta',
+    leitura ? 'Oferta encerrada — ' + dBR(o.data_inicio) + ' a ' + dBR(o.data_fim) + '. Para usar de novo, clique em Reativar na lista.'
+            : (st === 'vigente' ? 'Oferta vigente — ao salvar, os preços dos produtos são atualizados na hora.' : 'Oferta agendada — os preços entram sozinhos em ' + dBR(o.data_inicio) + '.'),
+    leitura);
+}
+function reativarOferta(id){
+  if(!soGestor()) return;
+  const o = OFERTAS.find(x => x.id === id); if(!o) return;
+  const itens = dadosDaOferta(o).filter(i => !i.removido);
+  abrirModalOferta({id:null, origem_id:o.id, nome:o.nome, data_inicio:hojeYMD(), data_fim:'', itens},
+    'Reativar oferta', 'Cria uma nova edição com os mesmos produtos e preços — confira os preços e escolha o novo prazo. A oferta antiga continua guardada com o relatório dela.');
+}
+function renderItensOferta(){
+  const it = ofEdit.itens, ro = ofEdit.somenteLeitura;
+  if(!it.length){
+    $('mo-itens').innerHTML = '<div class="vazio" style="padding:22px">Nenhum produto ainda. Bipe ou busque acima.</div>';
+    return;
+  }
+  $('mo-itens').innerHTML = `
+  <table class="tbl" style="margin-top:6px">
+    <thead><tr><th>Produto</th><th class="num">Preço normal</th><th class="num">Preço da oferta</th><th class="num">Desconto</th><th class="num">Margem</th>${ro?'':'<th class="acao"></th>'}</tr></thead>
+    <tbody>${it.map((i, ix) => {
+      const pr = nz(i.preco_promo), nor = nz(i.preco_normal);
+      const desc = nor > 0 && pr > 0 ? (1 - pr/nor) * 100 : 0;
+      const marg = pr > 0 ? (pr - nz(i.custo)) / pr * 100 : 0;
+      const ruim = pr <= 0 || pr >= nor;
+      return `<tr>
+        <td class="full" data-l="Produto"><span class="prod">${esc(i.descricao)}</span><span class="sub-mono">${esc(i.codigo || 'sem código')}</span></td>
+        <td class="num" data-l="Normal">${brl(nor)}</td>
+        <td class="num" data-l="Oferta">${ro ? `<b style="color:#b3161f">${brl(pr)}</b>`
+          : `<input class="of-preco ${ruim && i.preco_promo !== '' ? 'erro' : ''}" type="number" step="0.01" min="0" value="${i.preco_promo}" onchange="ofSetPreco(${ix}, this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();$('mo-busca').focus()}"/>`}</td>
+        <td class="num" data-l="Desconto">${pr > 0 && pr < nor ? pctTxt(desc) : (pr >= nor && pr > 0 ? '<span class="of-aviso neg">não é desconto</span>' : '—')}</td>
+        <td class="num" data-l="Margem">${pr > 0 && nz(i.custo) > 0 ? `<span class="of-aviso ${marg < 0 ? 'neg' : 'ok'}">${marg < 0 ? 'abaixo do custo' : pctTxt(marg)}</span>` : '—'}</td>
+        ${ro ? '' : `<td class="acao" data-l=""><button class="btn btn-outline btn-sm" onclick="ofTirar(${ix})" title="Tirar da oferta"><svg class="ic"><use href="#i-x"/></svg></button></td>`}
+      </tr>`;
+    }).join('')}</tbody>
+  </table>
+  <div style="font-size:12px;color:#64748b;margin-top:8px">${it.length} produto(s) na oferta</div>`;
+}
+function ofBuscar(enter){
+  const t = ($('mo-busca').value || '').trim();
+  const box = $('mo-res');
+  if(!t || (!enter && t.length < 3)){ box.classList.add('hidden'); return; }
+  const r = buscarProduto(t);
+  if(enter && r.tipo === 'um'){ ofAdd(r.produto.id); return; }
+  if(r.tipo === 'nenhum'){ box.innerHTML = '<div style="cursor:default;color:#94a3b8">Nenhum produto encontrado.</div>'; box.classList.remove('hidden'); return; }
+  const lista = r.tipo === 'um' ? [r.produto] : (r.lista || []);
+  box.innerHTML = lista.map(p => `<div onclick="ofAdd('${p.id}')"><span><b>${esc(p.descricao)}</b> <span class="mono">${esc(p.codigo_barras||'')}</span></span><span class="mono">${brl(p.preco_venda)}</span></div>`).join('');
+  box.classList.remove('hidden');
+}
+function ofAdd(produtoId){
+  const p = PRODUTOS.find(x => x.id === produtoId); if(!p) return;
+  $('mo-res').classList.add('hidden'); $('mo-busca').value = '';
+  const ix = ofEdit.itens.findIndex(i => i.produto_id === produtoId);
+  if(ix >= 0) toast(p.descricao + ' já está na oferta');
+  else {
+    const pct = nz($('mo-pct').value);
+    const sug = pct > 0 && pct < 100 ? Math.round(nz(p.preco_venda) * (1 - pct/100) * 100) / 100 : null;
+    ofEdit.itens.push(itemDoProduto(p, sug));
+  }
+  renderItensOferta();
+  const k = ix >= 0 ? ix : ofEdit.itens.length - 1;
+  setTimeout(() => { const inp = document.querySelectorAll('#mo-itens input.of-preco')[k]; if(inp){ inp.focus(); inp.select(); } }, 60);
+}
+function ofSetPreco(ix, v){ ofEdit.itens[ix].preco_promo = v === '' ? '' : nz(v); renderItensOferta(); }
+function ofTirar(ix){ ofEdit.itens.splice(ix, 1); renderItensOferta(); }
+function ofAplicarPct(){
+  const pct = nz($('mo-pct').value);
+  if(pct <= 0 || pct >= 100){ toast('Informe um desconto entre 0 e 100%', true); return; }
+  if(!ofEdit.itens.length){ toast('O % vai valer para os produtos que você bipar agora'); return; }
+  ofEdit.itens.forEach(i => i.preco_promo = Math.round(nz(i.preco_normal) * (1 - pct/100) * 100) / 100);
+  renderItensOferta();
+}
+async function salvarOferta(){
+  if(!soGestor() || !ofEdit || ofEdit.somenteLeitura) return;
+  const nome = ($('mo-nome').value || '').trim(), ini = $('mo-ini').value, fim = $('mo-fim').value, h = hojeYMD();
+  $('mo-conflito').innerHTML = '';
+  if(!nome){ toast('Dê um nome para a oferta', true); $('mo-nome').focus(); return; }
+  if(!ini || !fim){ toast('Informe a data de início e a de fim', true); return; }
+  if(fim < ini){ toast('A data de fim é antes da data de início', true); return; }
+  if(fim < h){ toast('A data de fim já passou — a oferta não teria efeito', true); return; }
+  const itens = ofEdit.itens.filter(i => !i.removido);
+  if(!itens.length){ toast('Adicione pelo menos um produto', true); return; }
+  const ruins = itens.filter(i => nz(i.preco_promo) <= 0 || nz(i.preco_promo) >= nz(i.preco_normal));
+  if(ruins.length){
+    toast('Preço da oferta precisa ser maior que zero e menor que o preço normal', true);
+    $('mo-conflito').innerHTML = '<div class="of-conflito"><b>Confira o preço destes itens:</b><br/>' + ruins.map(i => esc(i.descricao)).join('<br/>') + '</div>';
+    return;
+  }
+  const conflitos = [];
+  OFERTAS.filter(o => o.id !== ofEdit.id && statusOferta(o) !== 'encerrada' && o.data_inicio <= fim && o.data_fim >= ini)
+    .forEach(o => itensDa(o.id).forEach(i => { if(itens.some(x => x.produto_id === i.produto_id)) conflitos.push({o, i}); }));
+  if(conflitos.length){
+    $('mo-conflito').innerHTML = '<div class="of-conflito"><b>Estes produtos já estão em outra oferta no mesmo período:</b><br/>' +
+      conflitos.map(c => esc(c.i.descricao) + ' — <b>' + esc(c.o.nome) + '</b> (' + dBR(c.o.data_inicio) + ' a ' + dBR(c.o.data_fim) + ')').join('<br/>') +
+      '<br/>Tire o produto de uma das duas ou ajuste o prazo.</div>';
+    toast('Produto repetido em outra oferta do mesmo período', true);
+    return;
+  }
+  const btn = $('mo-salvar'); btn.disabled = true;
+  try {
+    const agora = new Date().toISOString();
+    let id = ofEdit.id;
+    if(id){
+      const antiga = OFERTAS.find(x => x.id === id);
+      if(antiga && antiga.aplicada && !antiga.encerrada) await retirarPrecos(antiga, itensDa(id));
+      const { error } = await sb.from('ea_ofertas').update({nome, data_inicio:ini, data_fim:fim, aplicada:false, encerrada:false, encerrada_em:null, updated_at:agora}).eq('id', id);
+      if(error) throw error;
+      const del = await sb.from('ea_oferta_itens').delete().eq('oferta_id', id);
+      if(del.error) throw del.error;
+    } else {
+      const { data, error } = await sb.from('ea_ofertas').insert({nome, data_inicio:ini, data_fim:fim, origem_id:ofEdit.origem_id || null, criado_por:meuNome()}).select().single();
+      if(error) throw error;
+      id = data.id;
+    }
+    const ins = await sb.from('ea_oferta_itens').insert(itens.map(i => ({oferta_id:id, produto_id:i.produto_id, descricao:i.descricao,
+      preco_normal:nz(i.preco_normal), preco_promo:nz(i.preco_promo)})));
+    if(ins.error) throw ins.error;
+    fechar('modal-oferta');
+    await carregarProdutos(); await carregarOfertas();
+    await sincronizarOfertas();
+    await carregarProdutos(); await carregarOfertas();
+    renderEstoque(); renderOfertas();
+    const o = OFERTAS.find(x => x.id === id);
+    toast(o && statusOferta(o) === 'vigente' ? 'Oferta salva — preços promocionais já valendo' : 'Oferta agendada para ' + dBR(ini));
+  } catch(e){
+    toast('Erro ao salvar a oferta: ' + (e.message || e), true);
+  } finally { btn.disabled = false; }
+}
+async function encerrarOferta(id){
+  if(!soGestor()) return;
+  const o = OFERTAS.find(x => x.id === id); if(!o) return;
+  const it = itensDa(id);
+  if(!confirm('ENCERRAR AGORA a oferta "' + o.nome + '"?\n\nO preço promocional sai de ' + it.length + ' produto(s) imediatamente.\nA oferta fica guardada para consulta e pode ser reativada.')) return;
+  const agora = new Date().toISOString();
+  if(o.aplicada) await retirarPrecos(o, it);
+  const { error } = await sb.from('ea_ofertas').update({encerrada:true, encerrada_em:agora, updated_at:agora}).eq('id', id);
+  if(error){ toast('Erro: ' + error.message, true); return; }
+  await carregarProdutos(); await carregarOfertas();
+  renderEstoque(); renderOfertas();
+  toast('Oferta encerrada — preços voltaram ao normal');
+}
+async function excluirOferta(id){
+  if(!soGestor()) return;
+  const o = OFERTAS.find(x => x.id === id); if(!o) return;
+  if(vendasDaOferta(id).n){ toast('Esta oferta tem vendas — não pode ser excluída (fica para consulta)', true); return; }
+  if(!confirm('Excluir a oferta "' + o.nome + '"?\n\nEla some da lista de vez.')) return;
+  if(o.aplicada && !o.encerrada) await retirarPrecos(o, itensDa(id));
+  const { error } = await sb.from('ea_ofertas').delete().eq('id', id);
+  if(error){ toast('Erro: ' + error.message, true); return; }
+  await carregarProdutos(); await carregarOfertas();
+  renderEstoque(); renderOfertas();
+  toast('Oferta excluída');
+}
+
+/* ══════════════ RELATÓRIOS ══════════════ */
+let relVis = 'resumido', REL_V = null, REL_O = null;
+function relTab(t){
+  $('rl-tab-vendas').classList.toggle('on', t === 'vendas');
+  $('rl-tab-ofertas').classList.toggle('on', t === 'ofertas');
+  $('rl-vendas').classList.toggle('hidden', t !== 'vendas');
+  $('rl-ofertas').classList.toggle('hidden', t !== 'ofertas');
+  if(t === 'ofertas') renderRelOfertasLista();
+}
+function relVisao(v){
+  relVis = v;
+  $('rl-vis-res').classList.toggle('on', v === 'resumido');
+  $('rl-vis-det').classList.toggle('on', v === 'detalhado');
+  if(REL_V) renderRelVendas();
+}
+function relAtalho(v){
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  let de = hoje, ate = hoje;
+  if(v === '7'){ de = new Date(hoje); de.setDate(de.getDate() - 6); }
+  else if(v === 'mes') de = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+  else if(v === 'mesant'){ de = new Date(hoje.getFullYear(), hoje.getMonth()-1, 1); ate = new Date(hoje.getFullYear(), hoje.getMonth(), 0); }
+  $('rl-de').value = ymd(de); $('rl-ate').value = ymd(ate);
+  gerarRelVendas();
+}
+function prepararRelatorios(){
+  if(!$('rl-de').value){
+    const hoje = new Date();
+    $('rl-de').value = ymd(new Date(hoje.getFullYear(), hoje.getMonth(), 1));
+    $('rl-ate').value = ymd(hoje);
+  }
+}
+async function gerarRelVendas(){
+  if(!soGestor()) return;
+  const de = $('rl-de').value, ate = $('rl-ate').value;
+  if(!de || !ate){ toast('Informe a data inicial e a final', true); return; }
+  if(de > ate){ toast('A data inicial é depois da final', true); return; }
+  $('rl-v-res').innerHTML = '<div class="vazio">Carregando…</div>';
+  const fim = dataLocal(ate); fim.setDate(fim.getDate() + 1);
+  const { data, error } = await buscarTudo(() => sb.from('ea_movimentos').select('*').eq('tipo','venda')
+    .gte('created_at', dataLocal(de).toISOString()).lt('created_at', fim.toISOString()).order('created_at', {ascending:true}));
+  if(error){ $('rl-v-res').innerHTML = '<div class="vazio">Erro ao buscar: ' + esc(error.message) + '</div>'; return; }
+  REL_V = {de, ate, linhas: data};
+  renderRelVendas();
+}
+function resumoPorProduto(linhas){
+  const mp = new Map(), cb = mapaCodigos();
+  linhas.forEach(m => {
+    const k = m.produto_id || m.descricao;
+    if(!mp.has(k)) mp.set(k, {descricao:m.descricao || '', codigo:cbDoMov(m, cb), qtd:0, valor:0, custo:0});
+    const r = mp.get(k);
+    r.qtd += nz(m.quantidade); r.valor += nz(m.total); r.custo += nz(m.quantidade) * nz(m.custo_unit);
+  });
+  return [...mp.values()].sort((a,b) => b.valor - a.valor);
+}
+function vendasAgrupadas(linhas){
+  const g = new Map();
+  linhas.forEach(m => {
+    const k = m.venda_id || m.id;
+    if(!g.has(k)) g.set(k, {hora:m.created_at, pag:m.pagamento, cli:m.cliente, user:m.usuario, itens:[], total:0, qtd:0});
+    const v = g.get(k); v.itens.push(m); v.total += nz(m.total); v.qtd += nz(m.quantidade);
+  });
+  return [...g.values()].sort((a,b) => new Date(a.hora) - new Date(b.hora));
+}
+const ehPromo = m => /Promoção — de/.test(m.observacao || '');
+const normalDoMov = m => ehPromo(m) ? nz(String(m.observacao).replace(/[^0-9,]/g,'').replace(',','.')) : nz(m.preco_unit);
+function renderRelVendas(){
+  const R = REL_V; if(!R) return;
+  const L = R.linhas;
+  const per = R.de === R.ate ? dBR(R.de) : dBR(R.de) + ' a ' + dBR(R.ate);
+  if(!L.length){ $('rl-v-res').innerHTML = '<div class="vazio">Nenhuma venda em ' + per + '.</div>'; return; }
+  const total = L.reduce((s,m)=>s+nz(m.total),0), un = L.reduce((s,m)=>s+nz(m.quantidade),0);
+  const custo = L.reduce((s,m)=>s+nz(m.quantidade)*nz(m.custo_unit),0), lucro = total - custo;
+  const vendas = vendasAgrupadas(L);
+  const emPromo = L.filter(ehPromo).reduce((s,m)=>s+nz(m.total),0);
+  const porPag = {};
+  L.forEach(m => { const k = m.pagamento || 'Não informado'; porPag[k] = (porPag[k]||0) + nz(m.total); });
+  let html = `
+    <div class="kpis">
+      <div class="kpi"><div class="lab">Total vendido</div><div class="val">${brl(total)}</div><div class="sub">${per}</div></div>
+      <div class="kpi azul"><div class="lab">Unidades</div><div class="val">${qtdTxt(un)}</div><div class="sub">${resumoPorProduto(L).length} produto(s) diferentes</div></div>
+      <div class="kpi ouro"><div class="lab">Vendas</div><div class="val">${vendas.length}</div><div class="sub">ticket médio ${brl(total/vendas.length)}</div></div>
+      <div class="kpi roxo"><div class="lab">Lucro bruto</div><div class="val">${brl(lucro)}</div><div class="sub">${total>0?pctTxt(lucro/total*100)+' de margem':'—'}${emPromo>0?' · '+brl(emPromo)+' em promoção':''}</div></div>
+    </div>
+    <div class="mov-pag">${Object.entries(porPag).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `<span>${esc(k)}: <b>${brl(v)}</b></span>`).join('')}</div>
+    <div class="rl-acoes">
+      <b style="font-family:'Poppins',sans-serif">${relVis === 'resumido' ? 'Resumido por produto' : 'Detalhado — venda a venda'}</b>
+      <span style="display:flex;gap:8px">
+        <button class="btn btn-outline btn-sm" onclick="exportarRelVendas()"><svg class="ic"><use href="#i-xls"/></svg> Excel</button>
+        <button class="btn btn-outline btn-sm" onclick="imprimirRelVendas()"><svg class="ic"><use href="#i-imprimir"/></svg> Imprimir</button>
+      </span>
+    </div>`;
+  html += relVis === 'resumido' ? tabelaResumoVendas(L, false) : tabelaDetalheVendas(L, false);
+  $('rl-v-res').innerHTML = html;
+}
+function tabelaResumoVendas(L, impressao){
+  const rows = resumoPorProduto(L);
+  const total = rows.reduce((s,r)=>s+r.valor,0), un = rows.reduce((s,r)=>s+r.qtd,0);
+  return `<table class="${impressao?'':'tbl'}">
+    <thead><tr><th>Produto</th><th class="num">Qtd</th><th class="num">Preço médio</th><th class="num">Valor</th><th class="num">% do total</th></tr></thead>
+    <tbody>${rows.map(r => `<tr>
+      <td class="full" data-l="Produto"><span class="prod">${esc(r.descricao)}</span>${r.codigo?`<span class="sub-mono">${esc(r.codigo)}</span>`:''}</td>
+      <td class="num" data-l="Qtd">${qtdTxt(r.qtd)}</td>
+      <td class="num" data-l="Preço médio">${brl(r.qtd ? r.valor/r.qtd : 0)}</td>
+      <td class="num" data-l="Valor"><b>${brl(r.valor)}</b></td>
+      <td class="num" data-l="% do total">${total ? pctTxt(r.valor/total*100) : '—'}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td data-l="">TOTAL — ${rows.length} produto(s)</td><td class="num" data-l="Qtd">${qtdTxt(un)}</td><td class="num" data-l=""></td><td class="num" data-l="Valor">${brl(total)}</td><td class="num" data-l="">100%</td></tr></tfoot>
+  </table>`;
+}
+function tabelaDetalheVendas(L, impressao){
+  const vendas = vendasAgrupadas(L);
+  const total = L.reduce((s,m)=>s+nz(m.total),0), un = L.reduce((s,m)=>s+nz(m.quantidade),0);
+  return `<table class="${impressao?'':'tbl'}">
+    <thead><tr><th>Venda / produto</th><th class="num">Qtd</th><th class="num">Unit.</th><th class="num">Total</th></tr></thead>
+    <tbody>${vendas.map(v => `<tr class="rl-grupo g">
+        <td class="full" data-l="Venda">${dataBR(v.hora)} · ${esc(v.pag||'—')}${v.user?' · '+esc(v.user):''}${v.cli?' · '+esc(v.cli):''}</td>
+        <td class="num" data-l="Qtd">${qtdTxt(v.qtd)}</td><td class="num" data-l=""></td><td class="num" data-l="Total">${brl(v.total)}</td></tr>` +
+      v.itens.map(m => `<tr class="rl-item">
+        <td class="full" data-l="Produto">${esc(m.descricao||'')}${ehPromo(m)?' <span class="tag-promo">PROMO</span>':''}</td>
+        <td class="num" data-l="Qtd">${qtdTxt(m.quantidade)}</td>
+        <td class="num" data-l="Unit.">${brl(m.preco_unit)}</td>
+        <td class="num" data-l="Total">${brl(m.total)}</td></tr>`).join('')).join('')}</tbody>
+    <tfoot><tr><td data-l="">TOTAL — ${vendas.length} venda(s)</td><td class="num" data-l="Qtd">${qtdTxt(un)}</td><td class="num" data-l=""></td><td class="num" data-l="Total">${brl(total)}</td></tr></tfoot>
+  </table>`;
+}
+function exportarRelVendas(){
+  const R = REL_V; if(!R) return;
+  const arq = 'relatorio-vendas-' + relVis + '-' + R.de + '_a_' + R.ate + '.xlsx';
+  if(relVis === 'resumido'){
+    const rows = resumoPorProduto(R.linhas);
+    const linhas = rows.map(r => ({'Produto':r.descricao, 'Código de barras':r.codigo, 'Quantidade':r.qtd, 'Preço médio':r.qtd ? +(r.valor/r.qtd).toFixed(2) : 0, 'Valor':+r.valor.toFixed(2)}));
+    linhas.push({'Produto':'TOTAL', 'Código de barras':'', 'Quantidade':rows.reduce((s,r)=>s+r.qtd,0), 'Preço médio':'', 'Valor':+rows.reduce((s,r)=>s+r.valor,0).toFixed(2)});
+    baixarXLSX(linhas, 'Vendas resumido', arq);
+  } else {
+    const cb = mapaCodigos();
+    const linhas = R.linhas.map(m => ({'Data':dataBR(m.created_at), 'Produto':m.descricao||'', 'Código de barras':cbDoMov(m, cb), 'Quantidade':nz(m.quantidade),
+      'Preço unit.':nz(m.preco_unit), 'Total':nz(m.total), 'Pagamento':m.pagamento||'', 'Vendedor':m.usuario||'', 'Cliente':m.cliente||'', 'Observação':m.observacao||''}));
+    linhas.push({'Data':'TOTAL', 'Produto':'', 'Código de barras':'', 'Quantidade':R.linhas.reduce((s,m)=>s+nz(m.quantidade),0), 'Preço unit.':'',
+      'Total':+R.linhas.reduce((s,m)=>s+nz(m.total),0).toFixed(2), 'Pagamento':'', 'Vendedor':'', 'Cliente':'', 'Observação':''});
+    baixarXLSX(linhas, 'Vendas detalhado', arq);
+  }
+}
+function imprimirA4(titulo, sub, corpo){
+  const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"/><title>${esc(titulo)}</title>
+<style>
+  @page{size:A4;margin:12mm}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#000}
+  h1{font-size:16px;margin-bottom:2px} .sub{font-size:11px;color:#444;margin-bottom:10px}
+  table{width:100%;border-collapse:collapse;margin-top:6px}
+  th{text-align:left;border-bottom:2px solid #000;padding:5px 6px;font-size:10px;text-transform:uppercase}
+  td{border-bottom:1px solid #ddd;padding:4px 6px;vertical-align:top}
+  .num{text-align:right;white-space:nowrap}
+  tfoot td{font-weight:700;border-top:2px solid #000;border-bottom:none;padding-top:6px}
+  tr.g td{background:#eee;font-weight:700}
+  tr.rl-item td:first-child{padding-left:16px}
+  .sub-mono{display:block;font-size:9px;color:#666;font-family:'Courier New',monospace}
+  .tag-promo{font-size:8px;font-weight:700;border:1px solid #000;padding:0 3px}
+  .kp{display:flex;gap:18px;margin:6px 0 4px;font-size:12px} .kp b{font-size:13px}
+  .rod{margin-top:10px;font-size:9px;color:#666}
+</style></head><body>
+  <h1>${esc(titulo)}</h1><div class="sub">${sub}</div>
+  ${corpo}
+  <div class="rod">Vendas Avulso — Drogaria Florânia · impresso em ${new Date().toLocaleString('pt-BR')} por ${esc(meuNome())}</div>
+</body></html>`;
+  try {
+    const f = $('frame-cupom'), doc = f.contentWindow.document;
+    doc.open(); doc.write(html); doc.close();
+    setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); }, 350);
+  } catch(e){ toast('Não consegui abrir a impressão: ' + e.message, true); }
+}
+function imprimirRelVendas(){
+  const R = REL_V; if(!R) return;
+  const L = R.linhas, total = L.reduce((s,m)=>s+nz(m.total),0), un = L.reduce((s,m)=>s+nz(m.quantidade),0);
+  const per = R.de === R.ate ? dBR(R.de) : dBR(R.de) + ' a ' + dBR(R.ate);
+  imprimirA4('Relatório de vendas — ' + relVis, 'Período: ' + per,
+    `<div class="kp"><span>Total vendido: <b>${brl(total)}</b></span><span>Unidades: <b>${qtdTxt(un)}</b></span><span>Vendas: <b>${vendasAgrupadas(L).length}</b></span></div>` +
+    (relVis === 'resumido' ? tabelaResumoVendas(L, true) : tabelaDetalheVendas(L, true)));
+}
+
+/* ── relatório de ofertas ── */
+function relOfertaDe(id){ irPara('relat'); relTab('ofertas'); abrirRelOferta(id); }
+function renderRelOfertasLista(){
+  REL_O = null;
+  if(!OFERTAS_OK){ $('rl-o-res').innerHTML = '<div class="vazio">As tabelas de ofertas ainda não foram criadas no Supabase.</div>'; return; }
+  if(!OFERTAS.length){ $('rl-o-res').innerHTML = '<div class="vazio">Nenhuma oferta cadastrada ainda.</div>'; return; }
+  const tot = OFERTAS.reduce((s,o)=>{ const v = vendasDaOferta(o.id); s.q += v.qtd; s.v += v.valor; return s; }, {q:0, v:0});
+  $('rl-o-res').innerHTML = `
+  <div class="card" style="padding:14px 18px"><div style="font-size:13px;color:#64748b">Clique numa oferta para ver as vendas por produto. Contam as vendas feitas no preço da oferta enquanto ela estava vigente.</div></div>
+  <table class="tbl">
+    <thead><tr><th>Oferta</th><th>Prazo</th><th>Status</th><th class="num">Produtos</th><th class="num">Qtd vendida</th><th class="num">Valor vendido</th></tr></thead>
+    <tbody>${OFERTAS.map(o => { const v = vendasDaOferta(o.id); return `<tr class="of-click" onclick="abrirRelOferta('${o.id}')">
+      <td class="full" data-l="Oferta"><span class="prod">${esc(o.nome)}</span></td>
+      <td data-l="Prazo" class="mono">${dBR(o.data_inicio)} → ${dBR(o.data_fim)}</td>
+      <td data-l="Status">${badgeOferta(statusOferta(o))}</td>
+      <td class="num" data-l="Produtos">${itensDa(o.id).length}</td>
+      <td class="num" data-l="Qtd">${qtdTxt(v.qtd)}</td>
+      <td class="num" data-l="Valor"><b>${brl(v.valor)}</b></td></tr>`; }).join('')}</tbody>
+    <tfoot><tr><td data-l="">TOTAL — ${OFERTAS.length} oferta(s)</td><td data-l=""></td><td data-l=""></td><td data-l=""></td><td class="num" data-l="Qtd">${qtdTxt(tot.q)}</td><td class="num" data-l="Valor">${brl(tot.v)}</td></tr></tfoot>
+  </table>`;
+}
+async function abrirRelOferta(id){
+  const o = OFERTAS.find(x => x.id === id); if(!o) return;
+  $('rl-o-res').innerHTML = '<div class="vazio">Carregando…</div>';
+  const { data, error } = await buscarTudo(() => sb.from('ea_movimentos').select('*').eq('tipo','venda').eq('oferta_id', id).order('created_at'));
+  if(error){ $('rl-o-res').innerHTML = '<div class="vazio">Erro: ' + esc(error.message) + '</div>'; return; }
+  const cb = mapaCodigos();
+  const mp = new Map();
+  itensDa(id).forEach(i => mp.set(i.produto_id, {descricao:i.descricao, codigo:cb.get(i.produto_id)||'', normal:nz(i.preco_normal), promo:nz(i.preco_promo), qtd:0, valor:0, eco:0}));
+  data.forEach(m => {
+    const k = m.produto_id || m.descricao;
+    if(!mp.has(k)) mp.set(k, {descricao:m.descricao, codigo:cbDoMov(m, cb), normal:0, promo:nz(m.preco_unit), qtd:0, valor:0, eco:0});
+    const r = mp.get(k), normal = normalDoMov(m) || r.normal;
+    if(!r.normal) r.normal = normal;
+    r.qtd += nz(m.quantidade); r.valor += nz(m.total); r.eco += Math.max(0, normal - nz(m.preco_unit)) * nz(m.quantidade);
+  });
+  const rows = [...mp.values()].sort((a,b) => b.valor - a.valor || String(a.descricao).localeCompare(String(b.descricao)));
+  REL_O = {oferta:o, rows, vendas: new Set(data.map(m => m.venda_id || m.id)).size};
+  renderRelOferta();
+}
+function tabelaRelOferta(rows, impressao){
+  const q = rows.reduce((s,r)=>s+r.qtd,0), v = rows.reduce((s,r)=>s+r.valor,0), e = rows.reduce((s,r)=>s+r.eco,0);
+  return `<table class="${impressao?'':'tbl'}">
+    <thead><tr><th>Produto</th><th class="num">Preço normal</th><th class="num">Preço oferta</th><th class="num">Qtd vendida</th><th class="num">Valor vendido</th><th class="num">Desconto concedido</th></tr></thead>
+    <tbody>${rows.map(r => `<tr>
+      <td class="full" data-l="Produto"><span class="prod">${esc(r.descricao)}</span>${r.codigo?`<span class="sub-mono">${esc(r.codigo)}</span>`:''}</td>
+      <td class="num" data-l="Normal">${r.normal ? brl(r.normal) : '—'}</td>
+      <td class="num" data-l="Oferta">${brl(r.promo)}</td>
+      <td class="num" data-l="Qtd">${r.qtd ? qtdTxt(r.qtd) : '<span style="color:#94a3b8">0</span>'}</td>
+      <td class="num" data-l="Valor"><b>${brl(r.valor)}</b></td>
+      <td class="num" data-l="Desconto">${brl(r.eco)}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td data-l="">TOTAL — ${rows.length} produto(s)</td><td data-l=""></td><td data-l=""></td><td class="num" data-l="Qtd">${qtdTxt(q)}</td><td class="num" data-l="Valor">${brl(v)}</td><td class="num" data-l="Desconto">${brl(e)}</td></tr></tfoot>
+  </table>`;
+}
+function renderRelOferta(){
+  const R = REL_O; if(!R) return;
+  const o = R.oferta, v = R.rows.reduce((s,r)=>s+r.valor,0), q = R.rows.reduce((s,r)=>s+r.qtd,0);
+  const semVenda = R.rows.filter(r => !r.qtd).length;
+  $('rl-o-res').innerHTML = `
+    <div class="rl-acoes">
+      <button class="btn btn-outline btn-sm" onclick="renderRelOfertasLista()"><svg class="ic"><use href="#i-x"/></svg> Voltar às ofertas</button>
+      <span style="display:flex;gap:8px">
+        <button class="btn btn-outline btn-sm" onclick="exportarRelOferta()"><svg class="ic"><use href="#i-xls"/></svg> Excel</button>
+        <button class="btn btn-outline btn-sm" onclick="imprimirRelOferta()"><svg class="ic"><use href="#i-imprimir"/></svg> Imprimir</button>
+      </span>
+    </div>
+    <div class="card" style="padding:16px 18px">
+      <h3 style="margin-bottom:4px"><svg class="ic ic-18"><use href="#i-oferta"/></svg> ${esc(o.nome)} ${badgeOferta(statusOferta(o))}</h3>
+      <div style="font-size:13px;color:#64748b">${dBR(o.data_inicio)} a ${dBR(o.data_fim)} · ${R.rows.length} produto(s)${semVenda ? ' · <b style="color:#b45309">' + semVenda + ' sem venda</b>' : ''}</div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="lab">Valor vendido</div><div class="val">${brl(v)}</div><div class="sub">${R.vendas} venda(s)</div></div>
+      <div class="kpi azul"><div class="lab">Unidades</div><div class="val">${qtdTxt(q)}</div><div class="sub">vendidas no preço da oferta</div></div>
+      <div class="kpi ouro"><div class="lab">Desconto concedido</div><div class="val">${brl(R.rows.reduce((s,r)=>s+r.eco,0))}</div><div class="sub">economia dos clientes</div></div>
+    </div>
+    ${tabelaRelOferta(R.rows, false)}`;
+}
+function exportarRelOferta(){
+  const R = REL_O; if(!R) return;
+  const linhas = R.rows.map(r => ({'Produto':r.descricao, 'Código de barras':r.codigo, 'Preço normal':r.normal, 'Preço oferta':r.promo,
+    'Qtd vendida':r.qtd, 'Valor vendido':+r.valor.toFixed(2), 'Desconto concedido':+r.eco.toFixed(2)}));
+  linhas.push({'Produto':'TOTAL', 'Código de barras':'', 'Preço normal':'', 'Preço oferta':'', 'Qtd vendida':R.rows.reduce((s,r)=>s+r.qtd,0),
+    'Valor vendido':+R.rows.reduce((s,r)=>s+r.valor,0).toFixed(2), 'Desconto concedido':+R.rows.reduce((s,r)=>s+r.eco,0).toFixed(2)});
+  baixarXLSX(linhas, 'Oferta', 'oferta-' + norm(R.oferta.nome).replace(/[^a-z0-9]+/g,'-') + '.xlsx');
+}
+function imprimirRelOferta(){
+  const R = REL_O; if(!R) return;
+  const o = R.oferta;
+  imprimirA4('Oferta: ' + o.nome, dBR(o.data_inicio) + ' a ' + dBR(o.data_fim) + ' · ' + R.rows.length + ' produto(s) · ' + R.vendas + ' venda(s)', tabelaRelOferta(R.rows, true));
+}
+
 /* ══════════════ EXPORTAR ══════════════ */
 function baixarXLSX(linhas, nomeAba, arquivo){
   if(!linhas.length){ toast('Nada para exportar', true); return; }
@@ -1956,6 +2754,9 @@ document.addEventListener('keydown', e => {
   else $('tela-login').style.display = 'flex';
   renderCarrinho(); renderLoteReceb();
   ligarRealtime();
+  /* ofertas: entra/sai do preço promocional sozinho — confere a cada 5 min e ao voltar para a aba */
+  setInterval(() => { if(sessao) atualizarOfertasTela(); }, 5 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if(!document.hidden && sessao) atualizarOfertasTela(); });
 })();
 </script>
 </body>
