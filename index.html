@@ -175,6 +175,14 @@ body{font-family:'Inter',sans-serif;background:#f5f7fa;color:#1a1a2e}
 .ped-alt-opt:last-child{margin-bottom:0}
 .ped-alt-opt:hover{border-color:#15a563;background:#f0fdf4}
 .ped-alt-opt.ativo{border-color:#15a563;background:#d4edda;color:#155724;font-weight:700;cursor:default}
+.ped-alt-man{background:#eff6ff;color:#1d4ed8;font-weight:600;margin-top:6px;border:1.5px dashed #93c5fd}
+.ped-alt-man:hover{background:#dbeafe;border-color:#3b82f6}
+.ped-alt-man.ativo{background:#dbeafe;border:1.5px solid #3b82f6;color:#1e3a8a;cursor:pointer}
+.ped-man-form{display:none;gap:6px;align-items:center;flex-wrap:wrap;background:#fff;border:1.5px solid #93c5fd;border-radius:6px;padding:8px;margin-bottom:4px}
+.ped-man-form.aberto{display:flex}
+.ped-man-form input{border:1.5px solid #e0e0e0;border-radius:6px;padding:5px 8px;font-size:12px;font-family:'Inter',sans-serif}
+.ped-man-form input:focus{outline:none;border-color:#3b82f6}
+.ped-man-tag{font-size:10px;font-weight:700;color:#1d4ed8;background:#dbeafe;border-radius:4px;padding:1px 5px;white-space:nowrap}
 .btn-alt{background:none;border:1.5px solid #e0e0e0;border-radius:5px;cursor:pointer;color:#64748b;font-size:11px;padding:2px 6px;transition:all .2s;flex-shrink:0;font-family:'Inter',sans-serif}
 .btn-alt:hover{border-color:#f59e0b;color:#f59e0b}
 .mac-item{padding:12px 0;border-bottom:1px solid #f1f5f9}
@@ -1257,6 +1265,7 @@ async function carregarPedido(id){
     sb.from('cotacao_itens').select('*').eq('cotacao_id',id),
     sb.from('cotacao_links').select('*,fornecedores(nome)').eq('cotacao_id',id)
   ]);
+  const{data:_fornCad}=await sb.from('fornecedores').select('nome').order('nome');
   const links=_dedupLinks(_linksRaw);
   document.getElementById('ped-sub').textContent=cot?.titulo||'';
   const todosLinks=(links||[]).filter(l=>['respondido','rascunho','aberto'].includes(l.status));
@@ -1274,6 +1283,12 @@ async function carregarPedido(id){
       if(!pedidoState[itemId])pedidoState[itemId]=fornId;
     });
   }
+  // Fornecedor editável (fora da cotação) tem prioridade sobre o vencedor salvo
+  if(_estPersist.manuais){
+    Object.entries(_estPersist.manuais).forEach(([itemId,m])=>{
+      if(m&&m.nome)pedidoState[itemId]=_pedManualFornId(m.nome,comResp);
+    });
+  }
   (itens||[]).forEach(item=>{
     if(pedidoState[item.id])return;
     let melhorForn=null,melhorPreco=Infinity;
@@ -1283,7 +1298,12 @@ async function carregarPedido(id){
     });
     if(melhorForn)pedidoState[item.id]=melhorForn;
   });
-  pedidoData={itens:itens||[],comResp,resps:resps||[],cotTitulo:cot?.titulo||'',cotacaoId:id};
+  // Sugestões do campo "fornecedor editável": quem participou da cotação (mesmo sem responder) + cadastro
+  const _sug=new Map();
+  (links||[]).forEach(l=>{const n=l.fornecedores?.nome;if(n)_sug.set(_pedNormNome(n),n);});
+  (_fornCad||[]).forEach(f=>{if(f.nome&&!_sug.has(_pedNormNome(f.nome)))_sug.set(_pedNormNome(f.nome),f.nome);});
+  const sugestoes=[..._sug.values()].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  pedidoData={itens:itens||[],comResp,resps:resps||[],cotTitulo:cot?.titulo||'',cotacaoId:id,sugestoes};
   pedFiltro='';
   const _bs=document.getElementById('ped-busca');if(_bs)_bs.value='';
   const _bc=document.getElementById('ped-busca-clear');if(_bc)_bc.style.display='none';
@@ -1293,6 +1313,60 @@ async function carregarPedido(id){
 function _pedLsKey(){return'ped_estado_'+(cotacaoId||pedidoData?.cotacaoId);}
 function _pedGetEstado(){try{return JSON.parse(localStorage.getItem(_pedLsKey())||'{}')}catch{return{}};}
 function _pedSaveEstado(est){localStorage.setItem(_pedLsKey(),JSON.stringify(est));}
+// ---- Fornecedor editável (fora da cotação) ----
+// Guardado em est.manuais[itemId]={nome,preco}. Se o nome digitado for de um fornecedor que respondeu
+// a cotação, o item cai no grupo dele (com o preço digitado); senão vira um grupo próprio "man:<nome>".
+function _pedNormNome(n){return _pedNorm(n).replace(/\s+/g,' ').trim();}
+function _pedLimpaNome(n){return String(n||'').replace(/["'<>`\\]/g,'').replace(/\s+/g,' ').trim();}
+function _pedManualFornId(nome,comResp){
+  const k=_pedNormNome(nome);
+  const lnk=(comResp||pedidoData?.comResp||[]).find(l=>_pedNormNome(l.fornecedores?.nome||'')===k);
+  return lnk?lnk.fornecedor_id:'man:'+k;
+}
+// Preço efetivo de um item num fornecedor: o digitado (se o item está direcionado manualmente para ele) ou o cotado
+function _pedPreco(itemId,fornId,est){
+  const m=(est||_pedGetEstado()).manuais?.[itemId];
+  if(m&&m.nome&&_pedManualFornId(m.nome)===fornId)return Number(m.preco)||0;
+  const r=(pedidoData?.resps||[]).find(x=>x.item_id===itemId&&x.fornecedor_id===fornId);
+  return r?.preco||0;
+}
+function _pedFormManualHtml(itemId,m,item){
+  const precoIni=m?m.preco:(item?.ultimo_preco||'');
+  return `<div class="ped-man-form" id="pedman-${itemId}" onclick="event.stopPropagation()">`+
+    `<input type="text" id="pedman-nome-${itemId}" list="ped-forn-sug" placeholder="Nome do fornecedor" value="${m?m.nome:''}" style="flex:1;min-width:150px" onkeydown="if(event.key==='Enter')salvarFornManual('${itemId}')">`+
+    `<input type="number" id="pedman-preco-${itemId}" step="0.01" min="0" placeholder="Preço unit." value="${precoIni}" style="width:100px;text-align:right" onkeydown="if(event.key==='Enter')salvarFornManual('${itemId}')">`+
+    `<button class="btn btn-sm" style="background:#3b82f6;color:#fff;border:none;padding:5px 12px;border-radius:6px;cursor:pointer;font-size:12px" onclick="salvarFornManual('${itemId}')">OK</button>`+
+    `</div>`;
+}
+function abrirFormManual(itemId){
+  const f=document.getElementById('pedman-'+itemId);if(!f)return;
+  f.classList.toggle('aberto');
+  if(f.classList.contains('aberto')){const n=document.getElementById('pedman-nome-'+itemId);if(n){n.focus();n.select();}}
+}
+function salvarFornManual(itemId){
+  const nome=_pedLimpaNome(document.getElementById('pedman-nome-'+itemId)?.value);
+  const preco=parseFloat(String(document.getElementById('pedman-preco-'+itemId)?.value||'').replace(',','.'));
+  if(!nome){toast('Digite o nome do fornecedor.','err');return;}
+  if(!(preco>0)){toast('Digite o preço unitário.','err');return;}
+  const est=_pedGetEstado();
+  est.manuais=est.manuais||{};
+  est.manuais[itemId]={nome,preco};
+  est.semCotacao=(est.semCotacao||[]).filter(x=>x!==itemId);
+  if(est.vencedores)delete est.vencedores[itemId];
+  _pedSaveEstado(est);
+  pedidoState[itemId]=_pedManualFornId(nome);
+  renderPedido();
+  setTimeout(()=>{const panel=document.getElementById('pedalt-'+itemId);if(panel)panel.classList.add('aberto');},10);
+  toast(`Produto direcionado para ${nome}.`,'ok');
+}
+function atualizarPrecoManual(itemId,v){
+  const preco=parseFloat(String(v||'').replace(',','.'));
+  if(!(preco>0)){toast('Preço inválido.','err');renderPedido();return;}
+  const est=_pedGetEstado();
+  if(!est.manuais?.[itemId])return;
+  est.manuais[itemId].preco=preco;
+  _pedSaveEstado(est);renderPedido();
+}
 function toggleFaturado(itemId){
   const est=_pedGetEstado();
   est.faturado=est.faturado||{};
@@ -1344,6 +1418,7 @@ function renderPedido(){
   const faturado=est.faturado||{};
   const excluidos=new Set(est.excluidos||[]);
   const forcedSem=new Set(est.semCotacao||[]);
+  const manuais=est.manuais||{};
   const itensAtivos=itens.filter(i=>!excluidos.has(i.id));
   const termos=_pedTermos();
   const itensVisiveis=termos.length?itensAtivos.filter(i=>_pedCasa(i,termos)):itensAtivos;
@@ -1351,7 +1426,13 @@ function renderPedido(){
   if(infoEl)infoEl.textContent=termos.length?`${itensVisiveis.length} de ${itensAtivos.length} produto(s)`:'';
   const grupos={};
   comResp.forEach(lnk=>{grupos[lnk.fornecedor_id]={nome:lnk.fornecedores?.nome||'—',itens:[]};});
-  itensVisiveis.forEach(item=>{if(forcedSem.has(item.id))return;const fId=pedidoState[item.id];if(fId&&grupos[fId])grupos[fId].itens.push(item.id);});
+  itensVisiveis.forEach(item=>{
+    const m=manuais[item.id];if(!m||!m.nome)return;
+    const fId=_pedManualFornId(m.nome,comResp);
+    pedidoState[item.id]=fId;
+    if(!grupos[fId])grupos[fId]={nome:m.nome,itens:[],manual:true};
+  });
+  itensVisiveis.forEach(item=>{if(forcedSem.has(item.id)&&!manuais[item.id])return;const fId=pedidoState[item.id];if(fId&&grupos[fId])grupos[fId].itens.push(item.id);});
   // Ordem alfabética dentro de cada distribuidor — o conferente acha o produto na hora,
   // e a ordem da tela fica igual à do Excel exportado.
   const _descPorId={};itensVisiveis.forEach(i=>{_descPorId[i.id]=_pedNorm(i.descricao);});
@@ -1360,8 +1441,9 @@ function renderPedido(){
     let totalForn=0;let totalFat=0;let contFat=0;
     const rows=g.itens.map(itemId=>{
       const item=itensVisiveis.find(i=>i.id===itemId);
-      const r=resps.find(x=>x.item_id===itemId&&x.fornecedor_id===fornId);
-      const preco=r?.preco||0;const qty=item.quantidade||1;const subtotal=preco*qty;totalForn+=subtotal;
+      const mItem=manuais[itemId];
+      const ehManual=!!(mItem&&mItem.nome&&_pedManualFornId(mItem.nome,comResp)===fornId);
+      const preco=_pedPreco(itemId,fornId,est);const qty=item.quantidade||1;const subtotal=preco*qty;totalForn+=subtotal;
       const fat=!!faturado[itemId];if(fat){totalFat+=subtotal;contFat++;}
       const ultPreco=item.ultimo_preco;
       const varPct=ultPreco&&preco>0?Math.round((preco-ultPreco)/ultPreco*100):null;
@@ -1370,17 +1452,22 @@ function renderPedido(){
         const ar=resps.find(x=>x.item_id===itemId&&x.fornecedor_id===lnk.fornecedor_id);
         return{fornId:lnk.fornecedor_id,nome:lnk.fornecedores?.nome||'—',preco:ar?.preco??null};
       }).filter(a=>a.preco!=null&&a.preco>0).sort((a,b)=>a.preco-b.preco);
-      const altsHtml=alts.map(a=>`<div class="ped-alt-opt ${a.fornId===fornId?'ativo':''}" onclick="${a.fornId!==fornId?`trocarVencedor('${itemId}','${a.fornId}')`:''}">`+
+      const altsHtml=alts.map(a=>`<div class="ped-alt-opt ${a.fornId===fornId&&!ehManual?'ativo':''}" onclick="${a.fornId!==fornId||ehManual?`trocarVencedor('${itemId}','${a.fornId}')`:''}">`+
         `<span>${a.nome}</span><span>${fmtR(a.preco)}</span></div>`).join('')+
+        `<div class="ped-alt-opt ped-alt-man ${ehManual?'ativo':''}" onclick="abrirFormManual('${itemId}')" title="Direcionar para um fornecedor que não está na lista, digitando nome e preço">`+
+        `<span>✏️ ${ehManual?`Fornecedor editável: ${mItem.nome}`:'Fornecedor editável (digitar nome e preço)'}</span><span>${ehManual?fmtR(mItem.preco):'+'}</span></div>`+
+        _pedFormManualHtml(itemId,ehManual?mItem:null,item)+
         `<div class="ped-alt-opt ped-alt-sem" onclick="marcarSemCotacao('${itemId}')" title="Tirar do pedido e jogar na lista de produtos a buscar fora">`+
         `<span>❌ Não encaixou — mandar para "sem cotação"</span><span>→</span></div>`;
       const rowStyle=fat?'background:#f0fdf4;opacity:.8;':''  ;
       return `<tr style="${rowStyle}"><td style="text-align:center;width:36px"><input type="checkbox" ${fat?'checked':''} title="Faturado" style="width:16px;height:16px;cursor:pointer;accent-color:#15a563" onchange="toggleFaturado('${itemId}')"></td>`+
-        `<td><div style="display:flex;align-items:center;gap:6px"><button class="btn-alt" onclick="toggleAlt('${itemId}')" title="Trocar fornecedor">⇄</button><span style="${fat?'text-decoration:line-through;color:#94a3b8;':''}">${_pedDestaca(item.descricao,termos)}</span></div>`+
+        `<td><div style="display:flex;align-items:center;gap:6px"><button class="btn-alt" onclick="toggleAlt('${itemId}')" title="Trocar fornecedor">⇄</button><span style="${fat?'text-decoration:line-through;color:#94a3b8;':''}">${_pedDestaca(item.descricao,termos)}</span>${ehManual?' <span class="ped-man-tag" title="Preço digitado — fornecedor fora da cotação">✏️ manual</span>':''}</div>`+
         `<div class="ped-alt-panel" id="pedalt-${itemId}"><div style="font-size:11px;color:#64748b;margin-bottom:5px;font-weight:600">SELECIONE O FORNECEDOR:</div>${altsHtml}</div></td>`+
         `<td style="color:#64748b;font-size:12px">${item.ean||'—'}</td>`+
         `<td style="text-align:center"><input type="number" min="1" value="${qty}" style="width:56px;text-align:center;border:1.5px solid #e0e0e0;border-radius:6px;padding:3px 4px;font-size:12px;font-family:'Inter',sans-serif" onchange="atualizarQtd('${item.id}',this.value)" onclick="event.stopPropagation()"/></td>`+
-        `<td style="text-align:right">${fmtR(preco)}</td>`+
+        (ehManual
+          ?`<td style="text-align:right"><input type="number" step="0.01" min="0" value="${preco}" title="Preço digitado (editável)" style="width:80px;text-align:right;border:1.5px solid #93c5fd;background:#eff6ff;border-radius:6px;padding:3px 4px;font-size:12px;font-family:'Inter',sans-serif" onchange="atualizarPrecoManual('${itemId}',this.value)" onclick="event.stopPropagation()"/></td>`
+          :`<td style="text-align:right">${fmtR(preco)}</td>`)+
         `<td style="text-align:right;color:#64748b;font-size:12px">${ultPreco?fmtR(ultPreco):'—'}</td>`+
         `<td style="text-align:center">${varHtml}</td>`+
         `<td style="text-align:right;font-weight:600">${fmtR(subtotal)}</td>`+
@@ -1388,7 +1475,7 @@ function renderPedido(){
     }).join('');
     const fatInfo=contFat>0?`<span style="font-size:12px;color:#15a563;margin-left:10px">✅ ${contFat} faturado(s): ${fmtR(totalFat)}</span>`:''  ;
     return `<div class="ped-forn-section"><div class="ped-forn-header">`+
-      `<div class="ped-forn-nome">🚚 ${g.nome} <span style="font-size:12px;font-weight:400;color:#64748b;margin-left:6px">${g.itens.length} item(ns)</span>${fatInfo}</div>`+
+      `<div class="ped-forn-nome">🚚 ${g.nome}${g.manual?' <span class="ped-man-tag" style="font-size:11px">✏️ fora da cotação</span>':''} <span style="font-size:12px;font-weight:400;color:#64748b;margin-left:6px">${g.itens.length} item(ns)</span>${fatInfo}</div>`+
       `<div style="display:flex;align-items:center;gap:12px"><span style="font-size:14px;font-weight:700;color:#15a563">Total: ${fmtR(totalForn)}</span>`+
       `<button class="btn btn-outline btn-sm" onclick="exportarExcelForn('${fornId}','${g.nome.replace(/'/g,"\\'")}')" >📥 Exportar Excel</button></div></div>`+
       `<table class="ped-table"><thead><tr><th style="width:36px" title="Marcar faturado">✅</th><th>Produto</th><th>EAN/Cód.</th><th style="text-align:center">Qtd</th><th style="text-align:right">Preço Unit.</th><th style="text-align:right">Últ. Preço</th><th style="text-align:center">Var%</th><th style="text-align:right">Total</th><th style="width:32px"></th></tr></thead>`+
@@ -1399,17 +1486,18 @@ function renderPedido(){
   // Calcular os três totalizadores
   let totalMinimo=0,totalMaximo=0,totalPedido=0;
   itensAtivos.forEach(item=>{
-    if(forcedSem.has(item.id))return;
+    if(forcedSem.has(item.id)&&!manuais[item.id])return;
     const qty=item.quantidade||1;
     const precos=comResp.map(lnk=>{const r=resps.find(x=>x.item_id===item.id&&x.fornecedor_id===lnk.fornecedor_id);return r?.preco??null;}).filter(p=>p!=null&&p>0);
     if(precos.length){totalMinimo+=Math.min(...precos)*qty;totalMaximo+=Math.max(...precos)*qty;}
     const fornEsc=pedidoState[item.id];
-    if(fornEsc){const r=resps.find(x=>x.item_id===item.id&&x.fornecedor_id===fornEsc);if(r?.preco)totalPedido+=r.preco*qty;}
+    if(fornEsc)totalPedido+=_pedPreco(item.id,fornEsc,est)*qty;
   });
   const economia=totalMaximo-totalMinimo;
   const pctEco=totalMaximo>0?Math.round(economia/totalMaximo*100):0;
   // Produtos que nenhum fornecedor lançado precificou — precisa correr atrás em outro lugar.
   const semCotacaoItens=itensVisiveis.filter(item=>{
+    if(manuais[item.id])return false;
     if(forcedSem.has(item.id))return true;
     const temPreco=comResp.some(lnk=>{const r=resps.find(x=>x.item_id===item.id&&x.fornecedor_id===lnk.fornecedor_id);return r?.preco>0;});
     return !temPreco;
@@ -1419,8 +1507,9 @@ function renderPedido(){
     const manual=forcedSem.has(i.id);
     const tag=manual?` <span style="font-size:10px;font-weight:700;color:#92400e;background:#fef3c7;border-radius:4px;padding:1px 5px">não encaixou</span>`+
       ` <button onclick="devolverParaFornecedor('${i.id}')" title="Devolver para o fornecedor de menor preço" style="background:none;border:none;cursor:pointer;color:#15a563;font-size:11px;font-weight:700;padding:0 2px">↩ devolver</button>`:'';
-    return `• ${_pedDestaca(i.descricao,termos)} <span style="color:#b91c1c;font-weight:600">(qtd ${i.quantidade||1})</span>${tag}`;
-  }).join('<br>');
+    const btnMan=` <button onclick="abrirFormManual('${i.id}')" title="Direcionar para um fornecedor fora da cotação, digitando nome e preço" style="background:none;border:none;cursor:pointer;color:#1d4ed8;font-size:11px;font-weight:700;padding:0 2px">✏️ direcionar</button>`;
+    return `<div>• ${_pedDestaca(i.descricao,termos)} <span style="color:#b91c1c;font-weight:600">(qtd ${i.quantidade||1})</span>${tag}${btnMan}</div>${_pedFormManualHtml(i.id,null,i)}`;
+  }).join('');
   const semCotacaoHtml=semCotacaoItens.length?`<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:16px 20px;margin-bottom:20px">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">
       <div style="font-size:12px;font-weight:700;color:#991b1b;text-transform:uppercase;letter-spacing:.5px">⚠️ ${semCotacaoItens.length} produto(s) sem cotação — buscar outro fornecedor${nManuais?` <span style="font-weight:600;text-transform:none;color:#b45309">(${nManuais} enviado(s) manualmente)</span>`:''}</div>
@@ -1445,17 +1534,20 @@ function renderPedido(){
       <div style="font-size:11px;color:#15a563;margin-top:2px">${pctEco}% de economia vs. maior preço</div>
     </div>
   </div>`;
+  const datalistHtml=`<datalist id="ped-forn-sug">${(pedidoData.sugestoes||[]).map(n=>`<option value="${String(n).replace(/"/g,'&quot;')}"></option>`).join('')}</datalist>`;
   if(termos.length){
     const vazio=`<div class="empty">Nenhum produto encontrado para "<b>${pedFiltro}</b>".</div>`;
-    document.getElementById('ped-corpo').innerHTML=(html||semCotacaoHtml)?(semCotacaoHtml+html):vazio;
+    document.getElementById('ped-corpo').innerHTML=((html||semCotacaoHtml)?(semCotacaoHtml+html):vazio)+datalistHtml;
     return;
   }
-  document.getElementById('ped-corpo').innerHTML=html?(resumoHtml+semCotacaoHtml+btnRestaurar+html):(semCotacaoHtml||'<div class="empty">Nenhum item com proposta recebida.</div>');
+  document.getElementById('ped-corpo').innerHTML=(html?(resumoHtml+semCotacaoHtml+btnRestaurar+html):(semCotacaoHtml||'<div class="empty">Nenhum item com proposta recebida.</div>'))+datalistHtml;
 }
 function toggleAlt(itemId){const panel=document.getElementById('pedalt-'+itemId);if(panel)panel.classList.toggle('aberto');}
 function trocarVencedor(itemId,novoFornId){
   pedidoState[itemId]=novoFornId;
-  const est=_pedGetEstado();est.vencedores=est.vencedores||{};est.vencedores[itemId]=novoFornId;_pedSaveEstado(est);
+  const est=_pedGetEstado();est.vencedores=est.vencedores||{};est.vencedores[itemId]=novoFornId;
+  if(est.manuais)delete est.manuais[itemId];
+  _pedSaveEstado(est);
   renderPedido();
   setTimeout(()=>{const panel=document.getElementById('pedalt-'+itemId);if(panel)panel.classList.add('aberto');},10);
 }
@@ -1465,6 +1557,7 @@ function marcarSemCotacao(itemId){
   est.semCotacao=est.semCotacao||[];
   if(!est.semCotacao.includes(itemId))est.semCotacao.push(itemId);
   if(est.vencedores)delete est.vencedores[itemId];
+  if(est.manuais)delete est.manuais[itemId];
   _pedSaveEstado(est);
   delete pedidoState[itemId];
   renderPedido();
@@ -1497,6 +1590,7 @@ function _pedItensSemCotacao(){
       const r=resps.find(x=>x.item_id===item.id&&x.fornecedor_id===lnk.fornecedor_id);
       return r?.preco>0?{nome:lnk.fornecedores?.nome||'—',preco:r.preco}:null;
     }).filter(Boolean).sort((a,b)=>a.preco-b.preco);
+    if(est.manuais?.[item.id])return null;
     if(forcedSem.has(item.id))return{item,motivo:'Não encaixou no pedido',melhor:precos[0]||null};
     if(precos.length===0)return{item,motivo:'Nenhum fornecedor cotou',melhor:null};
     return null;
@@ -1556,7 +1650,7 @@ function exportarExcelForn(fornId,fornNome){
   const _excluidos=new Set(_est.excluidos||[]);
   const _forcedSem=new Set(_est.semCotacao||[]);
   const itensForn=itens
-    .filter(item=>!_excluidos.has(item.id)&&!_forcedSem.has(item.id)&&pedidoState[item.id]===fornId)
+    .filter(item=>!_excluidos.has(item.id)&&(!_forcedSem.has(item.id)||_est.manuais?.[item.id])&&pedidoState[item.id]===fornId)
     .sort((a,b)=>_pedNorm(a.descricao).localeCompare(_pedNorm(b.descricao),'pt-BR'));
   if(itensForn.length===0){toast('Nenhum item para exportar.','err');return;}
   const wb=XLSX.utils.book_new();
@@ -1580,8 +1674,7 @@ function exportarExcelForn(fornId,fornNome){
   ws['E5']={v:'Total (R$)',t:'s',s:sHdr(false)};
   let totalGeral=0,row=6;
   itensForn.forEach((item,idx)=>{
-    const r=resps.find(x=>x.item_id===item.id&&x.fornecedor_id===fornId);
-    const preco=r?.preco||0;const qty=item.quantidade||1;const sub=preco*qty;totalGeral+=sub;
+    const preco=_pedPreco(item.id,fornId,_est);const qty=item.quantidade||1;const sub=preco*qty;totalGeral+=sub;
     const par=idx%2===0;
     ws[`A${row}`]={v:item.descricao,t:'s',s:sRow(par,false)};
     ws[`B${row}`]={v:item.ean||'',t:'s',s:sCtr(par)};
