@@ -201,6 +201,17 @@ body{font-family:'Inter',sans-serif;background:#f5f7fa;color:#1a1a2e}
   .forn-card-acoes{flex-direction:column}
   .form-row{flex-direction:column}
 }
+
+/* Pedido feito (10/12/2026) */
+.ped-bola{flex:none;width:15px;height:15px;border-radius:50%;border:2px solid #cbd5e1;background:#fff;cursor:pointer;padding:0;margin-left:8px;transition:all .15s}
+.ped-bola:hover{border-color:#2563eb;transform:scale(1.15)}
+.ped-bola.on{background:#2563eb;border-color:#2563eb;box-shadow:0 0 0 2px #dbeafe}
+.ped-forn-feito{display:inline-flex;align-items:center;gap:5px;margin-left:10px;padding:3px 10px;border:1.5px solid #cbd5e1;border-radius:999px;font-size:12px;font-weight:700;color:#475569;cursor:pointer;background:#fff;vertical-align:middle}
+.ped-forn-feito input{width:14px;height:14px;cursor:pointer;accent-color:#2563eb;margin:0}
+.ped-forn-feito.on{background:#2563eb;border-color:#2563eb;color:#fff}
+.ped-forn-ok{border-left-color:#2563eb!important}
+.ped-cont{font-size:12px;color:#2563eb;margin-left:10px;font-weight:600}
+.ped-cont.cheio{color:#1d4ed8;font-weight:800}
 </style>
 </head>
 <body>
@@ -1373,6 +1384,21 @@ function toggleFaturado(itemId){
   est.faturado[itemId]=!est.faturado[itemId];
   _pedSaveEstado(est);renderPedido();
 }
+// "Pedido feito" (10/12/2026) — separado do ✅ faturado (que é para quando a mercadoria chega).
+// Bolinha no fim da descrição = SKU já pedido ao parceiro; caixa ao lado do nome = pedido do parceiro feito.
+function togglePedidoItem(itemId,ev){
+  if(ev)ev.stopPropagation();
+  const est=_pedGetEstado();
+  est.pedidoItem=est.pedidoItem||{};
+  if(est.pedidoItem[itemId])delete est.pedidoItem[itemId];else est.pedidoItem[itemId]=true;
+  _pedSaveEstado(est);renderPedido();
+}
+function togglePedidoForn(fornId){
+  const est=_pedGetEstado();
+  est.pedidoForn=est.pedidoForn||{};
+  if(est.pedidoForn[fornId])delete est.pedidoForn[fornId];else est.pedidoForn[fornId]=true;
+  _pedSaveEstado(est);renderPedido();
+}
 function excluirItemPedido(itemId){
   if(!confirm('Excluir este produto do pedido?'))return;
   const est=_pedGetEstado();
@@ -1416,6 +1442,8 @@ function renderPedido(){
   const{itens,comResp,resps}=pedidoData;
   const est=_pedGetEstado();
   const faturado=est.faturado||{};
+  const pedidoItem=est.pedidoItem||{};
+  const pedidoForn=est.pedidoForn||{};
   const excluidos=new Set(est.excluidos||[]);
   const forcedSem=new Set(est.semCotacao||[]);
   const manuais=est.manuais||{};
@@ -1438,13 +1466,15 @@ function renderPedido(){
   const _descPorId={};itensVisiveis.forEach(i=>{_descPorId[i.id]=_pedNorm(i.descricao);});
   Object.values(grupos).forEach(g=>g.itens.sort((a,b)=>(_descPorId[a]||'').localeCompare(_descPorId[b]||'','pt-BR')));
   const html=Object.entries(grupos).filter(([,g])=>g.itens.length>0).map(([fornId,g])=>{
-    let totalForn=0;let totalFat=0;let contFat=0;
+    let totalForn=0;let totalFat=0;let contFat=0;let contPed=0;
     const rows=g.itens.map(itemId=>{
       const item=itensVisiveis.find(i=>i.id===itemId);
       const mItem=manuais[itemId];
       const ehManual=!!(mItem&&mItem.nome&&_pedManualFornId(mItem.nome,comResp)===fornId);
       const preco=_pedPreco(itemId,fornId,est);const qty=item.quantidade||1;const subtotal=preco*qty;totalForn+=subtotal;
       const fat=!!faturado[itemId];if(fat){totalFat+=subtotal;contFat++;}
+      const ped=!!pedidoItem[itemId];if(ped)contPed++;
+      const bolinha=`<button class="ped-bola ${ped?'on':''}" onclick="togglePedidoItem('${itemId}',event)" title="${ped?'Pedido feito — clique para desmarcar':'Clique para marcar como pedido feito'}"></button>`;
       const ultPreco=item.ultimo_preco;
       const varPct=ultPreco&&preco>0?Math.round((preco-ultPreco)/ultPreco*100):null;
       const varHtml=varPct!=null?`<span style="font-size:11px;font-weight:700;color:${varPct<=0?'#15a563':'#ef4444'}">${varPct>0?'+':''  }${varPct}%</span>`:`<span style="color:#94a3b8">—</span>`;
@@ -1461,7 +1491,7 @@ function renderPedido(){
         `<span>❌ Não encaixou — mandar para "sem cotação"</span><span>→</span></div>`;
       const rowStyle=fat?'background:#f0fdf4;opacity:.8;':''  ;
       return `<tr style="${rowStyle}"><td style="text-align:center;width:36px"><input type="checkbox" ${fat?'checked':''} title="Faturado" style="width:16px;height:16px;cursor:pointer;accent-color:#15a563" onchange="toggleFaturado('${itemId}')"></td>`+
-        `<td><div style="display:flex;align-items:center;gap:6px"><button class="btn-alt" onclick="toggleAlt('${itemId}')" title="Trocar fornecedor">⇄</button><span style="${fat?'text-decoration:line-through;color:#94a3b8;':''}">${_pedDestaca(item.descricao,termos)}</span>${ehManual?' <span class="ped-man-tag" title="Preço digitado — fornecedor fora da cotação">✏️ manual</span>':''}</div>`+
+        `<td><div style="display:flex;align-items:center;gap:6px"><button class="btn-alt" onclick="toggleAlt('${itemId}')" title="Trocar fornecedor">⇄</button><span style="${fat?'text-decoration:line-through;color:#94a3b8;':''}">${_pedDestaca(item.descricao,termos)}</span>${ehManual?' <span class="ped-man-tag" title="Preço digitado — fornecedor fora da cotação">✏️ manual</span>':''}${bolinha}</div>`+
         `<div class="ped-alt-panel" id="pedalt-${itemId}"><div style="font-size:11px;color:#64748b;margin-bottom:5px;font-weight:600">SELECIONE O FORNECEDOR:</div>${altsHtml}</div></td>`+
         `<td style="color:#64748b;font-size:12px">${item.ean||'—'}</td>`+
         `<td style="text-align:center"><input type="number" min="1" value="${qty}" style="width:56px;text-align:center;border:1.5px solid #e0e0e0;border-radius:6px;padding:3px 4px;font-size:12px;font-family:'Inter',sans-serif" onchange="atualizarQtd('${item.id}',this.value)" onclick="event.stopPropagation()"/></td>`+
@@ -1473,9 +1503,12 @@ function renderPedido(){
         `<td style="text-align:right;font-weight:600">${fmtR(subtotal)}</td>`+
         `<td style="text-align:center;width:32px"><button onclick="excluirItemPedido('${itemId}')" title="Excluir do pedido" style="background:none;border:none;cursor:pointer;color:#ef4444;font-size:15px;padding:2px 4px">🗑</button></td></tr>`;
     }).join('');
+    const pedFeito=!!pedidoForn[fornId];
+    const pedInfo=`<span class="ped-cont ${contPed===g.itens.length&&contPed>0?'cheio':''}" title="SKUs marcados com a bolinha (pedido feito)">● ${contPed}/${g.itens.length} pedido(s)</span>`;
+    const pedBox=`<label class="ped-forn-feito ${pedFeito?'on':''}" title="Marque quando o pedido deste parceiro já tiver sido feito"><input type="checkbox" ${pedFeito?'checked':''} onchange="togglePedidoForn('${fornId}')"> Pedido feito</label>`;
     const fatInfo=contFat>0?`<span style="font-size:12px;color:#15a563;margin-left:10px">✅ ${contFat} faturado(s): ${fmtR(totalFat)}</span>`:''  ;
-    return `<div class="ped-forn-section"><div class="ped-forn-header">`+
-      `<div class="ped-forn-nome">🚚 ${g.nome}${g.manual?' <span class="ped-man-tag" style="font-size:11px">✏️ fora da cotação</span>':''} <span style="font-size:12px;font-weight:400;color:#64748b;margin-left:6px">${g.itens.length} item(ns)</span>${fatInfo}</div>`+
+    return `<div class="ped-forn-section${pedFeito?' ped-forn-ok':''}"><div class="ped-forn-header">`+
+      `<div class="ped-forn-nome">🚚 ${g.nome}${g.manual?' <span class="ped-man-tag" style="font-size:11px">✏️ fora da cotação</span>':''} ${pedBox} <span style="font-size:12px;font-weight:400;color:#64748b;margin-left:6px">${g.itens.length} item(ns)</span>${pedInfo}${fatInfo}</div>`+
       `<div style="display:flex;align-items:center;gap:12px"><span style="font-size:14px;font-weight:700;color:#15a563">Total: ${fmtR(totalForn)}</span>`+
       `<button class="btn btn-outline btn-sm" onclick="exportarExcelForn('${fornId}','${g.nome.replace(/'/g,"\\'")}')" >📥 Exportar Excel</button></div></div>`+
       `<table class="ped-table"><thead><tr><th style="width:36px" title="Marcar faturado">✅</th><th>Produto</th><th>EAN/Cód.</th><th style="text-align:center">Qtd</th><th style="text-align:right">Preço Unit.</th><th style="text-align:right">Últ. Preço</th><th style="text-align:center">Var%</th><th style="text-align:right">Total</th><th style="width:32px"></th></tr></thead>`+
