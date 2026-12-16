@@ -237,9 +237,23 @@ input.ro-mk.vazio{color:#94a3b8;font-weight:600}
 .of-add{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
 .of-add input{flex:1;min-width:220px;padding:12px 14px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:15px;font-family:'Inter',sans-serif;outline:none}
 .of-add input:focus{border-color:#15a563}
-.of-res{border:1px solid #e2e8f0;border-radius:10px;margin-top:6px;max-height:230px;overflow-y:auto;background:#fff}
-.of-res div{padding:8px 12px;font-size:13px;cursor:pointer;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;gap:10px}
-.of-res div:hover{background:#f0faf5}
+.of-res{border:1px solid #e2e8f0;border-radius:10px;margin-top:6px;max-height:320px;overflow-y:auto;background:#fff}
+.of-res > div{padding:8px 12px;font-size:13px;cursor:pointer;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;gap:10px;user-select:none}
+.of-res > div:hover{background:#f0faf5}
+.of-res > div.of-top{position:sticky;top:0;z-index:1;background:#f8fafc;cursor:default;font-size:12px;color:#475569;font-weight:600;border-bottom:1px solid #e2e8f0}
+.of-res > div.of-top:hover{background:#f8fafc}
+.of-res > div.of-top label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.of-res > div.on{background:#e7f8ef}
+.of-res > div.cur{box-shadow:inset 3px 0 0 #15a563;background:#f0faf5}
+.of-res > div.on.cur{background:#d9f3e5}
+.of-res > div.ja{cursor:default;color:#94a3b8}
+.of-res > div.ja:hover{background:#fff}
+.of-res .of-nome{flex:1;min-width:0}
+.of-res input[type=checkbox]{width:17px;height:17px;accent-color:#15a563;pointer-events:none;flex:none;margin:0}
+.of-res .of-top input[type=checkbox]{pointer-events:auto;cursor:pointer}
+.of-ja{font-size:11px;font-weight:700;color:#94a3b8;font-family:'Inter',sans-serif}
+.of-selbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;padding:9px 12px;background:#e7f8ef;border:1px solid #bbf0d3;border-radius:10px;font-size:13px;color:#14532d}
+.of-selbar .dica{font-size:11px;color:#3f7a58;margin-left:auto}
 .of-lote{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:#64748b;font-weight:600;margin:12px 0 8px}
 .of-lote input{width:80px;padding:7px 9px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;text-align:right}
 .tbl input.of-preco{width:96px;padding:7px 8px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:14px;text-align:right;font-family:'Inter',sans-serif;outline:none;font-weight:700;color:#b3161f}
@@ -556,13 +570,17 @@ input.ro-mk.vazio{color:#94a3b8;font-weight:600}
     <div id="mo-editavel">
       <div class="field" style="margin-bottom:0"><label>Adicionar produto</label>
         <div class="of-add">
-          <input id="mo-busca" placeholder="Bipe o código ou digite o nome e tecle Enter…" autocomplete="off"
-            oninput="ofBuscar(false)" onkeydown="if(event.key==='Enter'){event.preventDefault();ofBuscar(true)}"/>
+          <input id="mo-busca" placeholder="Bipe o código ou digite o nome — marque quantos quiser e tecle Enter…" autocomplete="off"
+            oninput="ofBuscar(false)" onkeydown="ofTecla(event)"/>
         </div>
         <div id="mo-res" class="of-res hidden"></div>
+        <div id="mo-selbar" class="of-selbar hidden"></div>
       </div>
-      <div class="of-lote">Desconto igual para todos:
-        <input type="number" id="mo-pct" min="0" max="99" step="0.5" placeholder="%"/>
+      <div class="of-lote">Preço igual para todos: R$
+        <input type="number" id="mo-fixo" min="0" step="0.01" placeholder="0,00" onkeydown="if(event.key==='Enter'){event.preventDefault();ofAplicarFixo()}"/>
+        <button class="btn btn-outline btn-sm" onclick="ofAplicarFixo()">Aplicar preço a todos</button>
+        <span style="width:14px"></span>ou desconto:
+        <input type="number" id="mo-pct" min="0" max="99" step="0.5" placeholder="%" onkeydown="if(event.key==='Enter'){event.preventDefault();ofAplicarPct()}"/>
         <button class="btn btn-outline btn-sm" onclick="ofAplicarPct()">Aplicar % sobre o preço normal</button>
       </div>
     </div>
@@ -2248,7 +2266,8 @@ function abrirModalOferta(dados, titulo, sub, somenteLeitura){
   $('mo-editavel').classList.toggle('hidden', !!somenteLeitura);
   $('mo-salvar').classList.toggle('hidden', !!somenteLeitura);
   $('mo-cancelar').textContent = somenteLeitura ? 'Fechar' : 'Cancelar';
-  $('mo-busca').value = ''; $('mo-res').classList.add('hidden'); $('mo-pct').value = '';
+  $('mo-busca').value = ''; $('mo-res').classList.add('hidden'); $('mo-pct').value = ''; $('mo-fixo').value = '';
+  ofSel = new Set(); ofLista = []; ofCur = -1; ofUltimo = -1; ofRenderSelBar();
   $('mo-conflito').innerHTML = '';
   renderItensOferta();
   $('modal-oferta').classList.add('show');
@@ -2295,50 +2314,186 @@ function renderItensOferta(){
   <table class="tbl" style="margin-top:6px">
     <thead><tr><th>Produto</th><th class="num">Preço normal</th><th class="num">Preço da oferta</th><th class="num">Desconto</th><th class="num">Margem</th>${ro?'':'<th class="acao"></th>'}</tr></thead>
     <tbody>${it.map((i, ix) => {
-      const pr = nz(i.preco_promo), nor = nz(i.preco_normal);
-      const desc = nor > 0 && pr > 0 ? (1 - pr/nor) * 100 : 0;
-      const marg = pr > 0 ? (pr - nz(i.custo)) / pr * 100 : 0;
-      const ruim = pr <= 0 || pr >= nor;
-      return `<tr>
+      const pr = nz(i.preco_promo);
+      return `<tr id="of-tr-${ix}">
         <td class="full" data-l="Produto"><span class="prod">${esc(i.descricao)}</span><span class="sub-mono">${esc(i.codigo || 'sem código')}</span></td>
-        <td class="num" data-l="Normal">${brl(nor)}</td>
+        <td class="num" data-l="Normal">${brl(nz(i.preco_normal))}</td>
         <td class="num" data-l="Oferta">${ro ? `<b style="color:#b3161f">${brl(pr)}</b>`
-          : `<input class="of-preco ${ruim && i.preco_promo !== '' ? 'erro' : ''}" type="number" step="0.01" min="0" value="${i.preco_promo}" onchange="ofSetPreco(${ix}, this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();$('mo-busca').focus()}"/>`}</td>
-        <td class="num" data-l="Desconto">${pr > 0 && pr < nor ? pctTxt(desc) : (pr >= nor && pr > 0 ? '<span class="of-aviso neg">não é desconto</span>' : '—')}</td>
-        <td class="num" data-l="Margem">${pr > 0 && nz(i.custo) > 0 ? `<span class="of-aviso ${marg < 0 ? 'neg' : 'ok'}">${marg < 0 ? 'abaixo do custo' : pctTxt(marg)}</span>` : '—'}</td>
+          : `<input class="of-preco ${ofPrecoRuim(i) ? 'erro' : ''}" type="number" step="0.01" min="0" value="${i.preco_promo}" onchange="ofSetPreco(${ix}, this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();ofPrecoEnter(${ix}, this)}"/>`}</td>
+        <td class="num c-desc" data-l="Desconto">${ofCelDesc(i)}</td>
+        <td class="num c-marg" data-l="Margem">${ofCelMarg(i)}</td>
         ${ro ? '' : `<td class="acao" data-l=""><button class="btn btn-outline btn-sm" onclick="ofTirar(${ix})" title="Tirar da oferta"><svg class="ic"><use href="#i-x"/></svg></button></td>`}
       </tr>`;
     }).join('')}</tbody>
   </table>
   <div style="font-size:12px;color:#64748b;margin-top:8px">${it.length} produto(s) na oferta</div>`;
 }
+function ofPrecoRuim(i){ const pr = nz(i.preco_promo); return i.preco_promo !== '' && (pr <= 0 || pr >= nz(i.preco_normal)); }
+function ofCelDesc(i){
+  const pr = nz(i.preco_promo), nor = nz(i.preco_normal);
+  return pr > 0 && pr < nor ? pctTxt((1 - pr/nor) * 100) : (pr >= nor && pr > 0 ? '<span class="of-aviso neg">não é desconto</span>' : '—');
+}
+function ofCelMarg(i){
+  const pr = nz(i.preco_promo);
+  const marg = pr > 0 ? (pr - nz(i.custo)) / pr * 100 : 0;
+  return pr > 0 && nz(i.custo) > 0 ? `<span class="of-aviso ${marg < 0 ? 'neg' : 'ok'}">${marg < 0 ? 'abaixo do custo' : pctTxt(marg)}</span>` : '—';
+}
+
+/* ── busca com seleção múltipla ──
+   Clique marca/desmarca (Shift+clique marca o intervalo), "Marcar todos" marca a lista inteira.
+   Os marcados ficam guardados mesmo trocando a busca. Enter adiciona todos os marcados de uma vez.
+   Leitor de código de barras continua igual: código exato + Enter entra direto. */
+let ofSel = new Set(), ofLista = [], ofCur = -1, ofUltimo = -1;
+function ofCandidatos(t){
+  const exato = PRODUTOS.find(p => p.codigo_barras && p.codigo_barras === t);
+  if(exato) return [exato];
+  const q = norm(t);
+  return PRODUTOS.filter(p => norm(p.descricao).includes(q) || (p.codigo_barras||'').includes(t) || norm(p.fabricante||'').includes(q))
+    .sort((a, b) => (a.descricao||'').localeCompare(b.descricao||'', 'pt-BR'))
+    .slice(0, 300);
+}
+const ofNaOferta = () => new Set(ofEdit.itens.map(i => i.produto_id));
 function ofBuscar(enter){
   const t = ($('mo-busca').value || '').trim();
   const box = $('mo-res');
-  if(!t || (!enter && t.length < 3)){ box.classList.add('hidden'); return; }
-  const r = buscarProduto(t);
-  if(enter && r.tipo === 'um'){ ofAdd(r.produto.id); return; }
-  if(r.tipo === 'nenhum'){ box.innerHTML = '<div style="cursor:default;color:#94a3b8">Nenhum produto encontrado.</div>'; box.classList.remove('hidden'); return; }
-  const lista = r.tipo === 'um' ? [r.produto] : (r.lista || []);
-  box.innerHTML = lista.map(p => `<div onclick="ofAdd('${p.id}')"><span><b>${esc(p.descricao)}</b> <span class="mono">${esc(p.codigo_barras||'')}</span></span><span class="mono">${brl(p.preco_venda)}</span></div>`).join('');
+  if(enter){
+    const exato = t && PRODUTOS.find(p => p.codigo_barras && p.codigo_barras === t);
+    if(exato){ ofAdd(exato.id); return; }                       // bipou: entra direto
+    if(ofSel.size){ ofAddSel(); return; }                       // tem marcados: entram todos
+    if(ofCur >= 0 && ofLista[ofCur] && !box.classList.contains('hidden')){ ofAdd(ofLista[ofCur].id); return; }
+    if(t){ const r = buscarProduto(t); if(r.tipo === 'um'){ ofAdd(r.produto.id); return; } }
+  }
+  ofCur = -1; ofUltimo = -1;
+  if(!t || (!enter && t.length < 3)){ ofLista = []; box.classList.add('hidden'); return; }
+  ofLista = ofCandidatos(t);
+  ofRenderRes();
+}
+function ofRenderRes(){
+  const box = $('mo-res');
+  if(!ofLista.length){ box.innerHTML = '<div style="cursor:default;color:#94a3b8">Nenhum produto encontrado.</div>'; box.classList.remove('hidden'); return; }
+  const na = ofNaOferta();
+  const livres = ofLista.filter(p => !na.has(p.id));
+  const todos = livres.length > 0 && livres.every(p => ofSel.has(p.id));
+  const scroll = box.scrollTop;
+  box.innerHTML = `<div class="of-top" onmousedown="event.preventDefault()">
+      <label><input type="checkbox" ${todos ? 'checked' : ''} ${livres.length ? '' : 'disabled'} onclick="ofMarcarTodos(this.checked)"/> Marcar todos (${livres.length})</label>
+      <span>${ofLista.length}${ofLista.length >= 300 ? '+ — refine a busca' : ''} encontrado(s)</span>
+    </div>` +
+    ofLista.map((p, k) => {
+      const ja = na.has(p.id), on = ofSel.has(p.id);
+      return `<div class="${on ? 'on' : ''} ${ja ? 'ja' : ''} ${k === ofCur ? 'cur' : ''}" data-k="${k}" onmousedown="event.preventDefault()" onclick="ofClique(event, ${k})">
+        <input type="checkbox" tabindex="-1" ${on || ja ? 'checked' : ''} ${ja ? 'disabled' : ''}/>
+        <span class="of-nome"><b>${esc(p.descricao)}</b> <span class="mono">${esc(p.codigo_barras||'')}</span></span>
+        ${ja ? '<span class="of-ja">já na oferta</span>' : `<span class="mono">${brl(p.preco_venda)}</span>`}
+      </div>`;
+    }).join('');
+  box.scrollTop = scroll;
   box.classList.remove('hidden');
+  ofRenderSelBar();
+}
+function ofRenderSelBar(){
+  const bar = $('mo-selbar'); if(!bar) return;
+  if(!ofSel.size){ bar.classList.add('hidden'); bar.innerHTML = ''; return; }
+  bar.innerHTML = `<b>${ofSel.size} produto(s) marcado(s)</b>
+    <button class="btn btn-primary btn-sm" onmousedown="event.preventDefault()" onclick="ofAddSel()"><svg class="ic"><use href="#i-check"/></svg> Adicionar à oferta</button>
+    <button class="btn btn-outline btn-sm" onmousedown="event.preventDefault()" onclick="ofLimparSel()">Limpar</button>
+    <span class="dica">Enter adiciona · Shift+clique marca um intervalo · ↑↓ e Espaço pelo teclado</span>`;
+  bar.classList.remove('hidden');
+}
+function ofClique(ev, k){
+  const p = ofLista[k]; if(!p) return;
+  const na = ofNaOferta();
+  if(na.has(p.id)){ toast(p.descricao + ' já está na oferta'); return; }
+  if(ev.shiftKey && ofUltimo >= 0 && ofUltimo !== k){
+    const marcar = !ofSel.has(p.id);
+    const [a, b] = ofUltimo < k ? [ofUltimo, k] : [k, ofUltimo];
+    for(let j = a; j <= b; j++){ const x = ofLista[j]; if(x && !na.has(x.id)) marcar ? ofSel.add(x.id) : ofSel.delete(x.id); }
+  } else {
+    ofSel.has(p.id) ? ofSel.delete(p.id) : ofSel.add(p.id);
+  }
+  ofUltimo = k; ofCur = k;
+  ofRenderRes();
+  $('mo-busca').focus();
+}
+function ofMarcarTodos(on){
+  const na = ofNaOferta();
+  ofLista.forEach(p => { if(!na.has(p.id)) on ? ofSel.add(p.id) : ofSel.delete(p.id); });
+  ofRenderRes();
+  $('mo-busca').focus();
+}
+function ofLimparSel(){ ofSel = new Set(); ofUltimo = -1; if(!$('mo-res').classList.contains('hidden')) ofRenderRes(); ofRenderSelBar(); $('mo-busca').focus(); }
+function ofTecla(e){
+  const box = $('mo-res');
+  const aberto = !box.classList.contains('hidden') && ofLista.length > 0;
+  if(e.key === 'Enter'){ e.preventDefault(); ofBuscar(true); return; }
+  if(!aberto) return;
+  if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+    e.preventDefault();
+    ofCur = e.key === 'ArrowDown' ? Math.min(ofLista.length - 1, ofCur + 1) : Math.max(0, ofCur - 1);
+    ofRenderRes();
+    const el = box.querySelector(`[data-k="${ofCur}"]`);
+    if(el) el.scrollIntoView({block:'nearest'});
+    return;
+  }
+  if(e.key === ' ' && ofCur >= 0){ e.preventDefault(); ofClique({shiftKey:e.shiftKey}, ofCur); return; }
+  if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); box.classList.add('hidden'); ofCur = -1; }
+}
+function ofSugestao(p){
+  const fixo = nz($('mo-fixo').value);
+  if(fixo > 0) return Math.round(fixo * 100) / 100;
+  const pct = nz($('mo-pct').value);
+  return pct > 0 && pct < 100 ? Math.round(nz(p.preco_venda) * (1 - pct/100) * 100) / 100 : null;
+}
+function ofFocarPreco(k){
+  setTimeout(() => { const inp = document.querySelectorAll('#mo-itens input.of-preco')[k]; if(inp){ inp.focus(); inp.select(); } }, 60);
+}
+function ofAddSel(){
+  const na = ofNaOferta();
+  const novos = [...ofSel].map(id => PRODUTOS.find(x => x.id === id)).filter(p => p && !na.has(p.id));
+  ofSel = new Set(); ofLista = []; ofCur = -1; ofUltimo = -1;
+  $('mo-res').classList.add('hidden'); $('mo-busca').value = ''; ofRenderSelBar();
+  if(!novos.length){ toast('Os produtos marcados já estão na oferta'); return; }
+  const primeiro = ofEdit.itens.length;
+  novos.forEach(p => ofEdit.itens.push(itemDoProduto(p, ofSugestao(p))));
+  renderItensOferta();
+  toast(novos.length + ' produto(s) adicionado(s) — agora é só pôr o preço da oferta');
+  const vazio = ofEdit.itens.findIndex((i, ix) => ix >= primeiro && i.preco_promo === '');
+  ofFocarPreco(vazio >= 0 ? vazio : primeiro);
 }
 function ofAdd(produtoId){
   const p = PRODUTOS.find(x => x.id === produtoId); if(!p) return;
   $('mo-res').classList.add('hidden'); $('mo-busca').value = '';
+  ofSel.delete(produtoId); ofLista = []; ofCur = -1; ofRenderSelBar();
   const ix = ofEdit.itens.findIndex(i => i.produto_id === produtoId);
   if(ix >= 0) toast(p.descricao + ' já está na oferta');
-  else {
-    const pct = nz($('mo-pct').value);
-    const sug = pct > 0 && pct < 100 ? Math.round(nz(p.preco_venda) * (1 - pct/100) * 100) / 100 : null;
-    ofEdit.itens.push(itemDoProduto(p, sug));
-  }
+  else ofEdit.itens.push(itemDoProduto(p, ofSugestao(p)));
   renderItensOferta();
-  const k = ix >= 0 ? ix : ofEdit.itens.length - 1;
-  setTimeout(() => { const inp = document.querySelectorAll('#mo-itens input.of-preco')[k]; if(inp){ inp.focus(); inp.select(); } }, 60);
+  ofFocarPreco(ix >= 0 ? ix : ofEdit.itens.length - 1);
 }
-function ofSetPreco(ix, v){ ofEdit.itens[ix].preco_promo = v === '' ? '' : nz(v); renderItensOferta(); }
+function ofSetPreco(ix, v){
+  const i = ofEdit.itens[ix]; if(!i) return;
+  i.preco_promo = v === '' ? '' : nz(v);
+  const tr = $('of-tr-' + ix);
+  if(!tr){ renderItensOferta(); return; }
+  tr.querySelector('.c-desc').innerHTML = ofCelDesc(i);
+  tr.querySelector('.c-marg').innerHTML = ofCelMarg(i);
+  const inp = tr.querySelector('input.of-preco'); if(inp) inp.classList.toggle('erro', ofPrecoRuim(i));
+}
+function ofPrecoEnter(ix, el){
+  ofSetPreco(ix, el.value);
+  const inps = document.querySelectorAll('#mo-itens input.of-preco');
+  const prox = inps[ix + 1];
+  if(prox){ prox.focus(); prox.select(); } else $('mo-busca').focus();
+}
 function ofTirar(ix){ ofEdit.itens.splice(ix, 1); renderItensOferta(); }
+function ofAplicarFixo(){
+  const v = nz($('mo-fixo').value);
+  if(v <= 0){ toast('Informe o preço da oferta', true); $('mo-fixo').focus(); return; }
+  if(!ofEdit.itens.length){ toast('O preço vai valer para os produtos que você adicionar agora'); return; }
+  ofEdit.itens.forEach(i => { if(!i.removido) i.preco_promo = Math.round(v * 100) / 100; });
+  renderItensOferta();
+  toast('Preço ' + brl(v) + ' aplicado em ' + ofEdit.itens.length + ' produto(s)');
+}
 function ofAplicarPct(){
   const pct = nz($('mo-pct').value);
   if(pct <= 0 || pct >= 100){ toast('Informe um desconto entre 0 e 100%', true); return; }
