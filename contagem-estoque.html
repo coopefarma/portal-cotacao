@@ -339,7 +339,7 @@ function confirmar(){
   const v = $('p-qtd').value.trim();
   if (v === '' || isNaN(Number(v)) || Number(v) < 0 || !Number.isInteger(Number(v))) { $('p-qtd').focus(); toast('Digite a quantidade (número inteiro)'); return; }
   const q = Number(v), p = produtoDe(atual);
-  const it = C.itens[atual] || { q: 0, desc: p ? p.n : '', hist: [] };
+  const it = C.itens[atual] || { q: 0, desc: p ? p.n : '', hist: [], pri: agora() };
   const antes = it.q;
   it.q = (C.itens[atual] && modo === 'somar') ? antes + q : q;
   if (p && !it.desc) it.desc = p.n;
@@ -434,11 +434,15 @@ async function compartilhar(nome, conteudo, tipo, texto){
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   toast('Arquivo salvo em Downloads: ' + nome);
 }
+// hora local "AAAA-MM-DD HH:MM:SS" (o InovaFarma grava as vendas na hora local)
+function horaLocal(iso){ if (!iso) return ''; const d = new Date(iso); if (isNaN(d)) return ''; const z = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds()); }
+function primeiroBipe(it){ return it.pri || (it.hist && it.hist[0] && it.hist[0].em) || it.em || ''; }
 function exportarGestao(){
   const ks = Object.keys(C.itens).sort();
   let s = '# contagem;' + csvCampo(C.nome) + ';' + csvCampo(C.resp) + ';' + new Date().toLocaleString('pt-BR') + '\n';
-  s += 'ean;quantidade;descricao;contado_em\n';
-  ks.forEach(k => { const it = C.itens[k]; s += k + ';' + it.q + ';' + csvCampo(it.desc) + ';' + (it.em || '') + '\n'; });
+  s += 'ean;quantidade;descricao;primeiro_bipe;ultimo_bipe\n';
+  ks.forEach(k => { const it = C.itens[k]; s += k + ';' + it.q + ';' + csvCampo(it.desc) + ';' + horaLocal(primeiroBipe(it)) + ';' + horaLocal(it.em) + '\n'; });
   compartilhar('contagem_' + slug(C.nome) + '_' + carimbo() + '.csv', s, 'text/csv', 'Contagem de estoque ' + (C.nome || '') + ' — ' + ks.length + ' produtos');
 }
 function exportarInova(){
