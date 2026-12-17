@@ -123,7 +123,7 @@
       <div class="ajuda" style="margin-top:10px">Com a lista do App de Gestão carregada, o celular mostra o nome de cada produto ao bipar e avisa quando o código não existe no cadastro. Gere a lista em <b>App de Gestão → Produtos → 📋 Contagem de estoque → Baixar lista para o celular</b> e mande para este celular pelo WhatsApp.</div>
       <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
         <button class="btn linha full" onclick="document.getElementById('f-lista').click()">📥 Carregar lista de produtos</button>
-        <input type="file" id="f-lista" accept=".json,application/json" style="display:none" onchange="carregarLista(this)">
+        <input type="file" id="f-lista" style="display:none" onchange="carregarLista(this)">
         <button class="btn cinza full" onclick="novaContagem()">🗑️ Começar nova contagem</button>
       </div>
     </details>
@@ -407,7 +407,7 @@ function carregarLista(inp){
       // completa o nome dos itens já contados
       Object.keys(C.itens).forEach(k => { const p = produtoDe(k); if (p && !C.itens[k].desc) C.itens[k].desc = p.n; });
       salvar(); render(); toast('Lista carregada: ' + Object.keys(m).length.toLocaleString('pt-BR') + ' códigos');
-    } catch(e){ alert('Não consegui ler a lista: ' + e.message); }
+    } catch(e){ alert('Esse arquivo não é a lista de produtos (' + e.message + ').\n\nEscolha o arquivo lista_produtos_contagem_….json que veio do App de Gestão.'); }
     inp.value = '';
   };
   r.readAsText(f);
