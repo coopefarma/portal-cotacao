@@ -105,6 +105,7 @@
       <label class="l" for="m-cod">Ou digite / bipe o código</label>
       <div class="row"><input type="text" id="m-cod" inputmode="numeric" placeholder="Código de barras" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();codigoManual()}"><button class="btn" style="flex:0 0 auto" onclick="codigoManual()">OK</button></div>
     </div>
+    <div class="ajuda">A quantidade já vem <b>1</b>: para contar caixa por caixa, é só bipar e tocar em OK. Com várias iguais na mão, digite o total antes do OK.</div>
     <div class="ajuda" id="lista-info"></div>
   </div>
 
@@ -276,7 +277,10 @@ function aoLer(raw){
   const c = normalizar(raw);
   if (!c) return;
   if (/^\d+$/.test(c) && [8, 13, 14].includes(c.length) && !eanValido(c)) return;
-  if (c === ignorar.c && Date.now() < ignorar.ate) return;
+  if (c === ignorar.c) {
+    if (Date.now() - ignorar.visto < 800) { ignorar.visto = Date.now(); return; }
+    ignorar = { c: '', visto: 0 };
+  }
   if (c === ultimo) repet++; else { ultimo = c; repet = 1; }
   if (detector && repet < 2) return;
   ultimo = ''; repet = 0;
@@ -320,15 +324,16 @@ function abrirPainel(c){
   $('p-info').innerHTML = info;
   $('p-modo').style.display = it ? 'flex' : 'none';
   setModo('somar');
-  $('p-qtd').value = '';
+  $('p-qtd').value = '1';
   $('painel').classList.add('on');
-  setTimeout(() => $('p-qtd').focus(), 80);
+  setTimeout(() => { $('p-qtd').focus(); $('p-qtd').select(); }, 80);
 }
 function setModo(m){ modo = m; $('m-somar').classList.toggle('sel', m === 'somar'); $('m-subst').classList.toggle('sel', m === 'subst'); }
 function rapido(n){ $('p-qtd').value = n; $('p-qtd').focus(); }
-// depois de fechar, ignora a mesma caixa por 3 s (senão a câmera, ainda nela, abre de novo)
-let ignorar = { c: '', ate: 0 };
-function fecharPainel(){ $('painel').classList.remove('on'); if (atual) ignorar = { c: atual, ate: Date.now() + 3000 }; atual = null; setTimeout(() => { pausado = false; }, 500); }
+// depois do OK, a mesma caixa continua na frente da câmera: ignora o código enquanto ele não sair
+// do quadro (some por ~0,8 s). Assim dá para bipar fralda por fralda do mesmo código, uma após a outra.
+let ignorar = { c: '', visto: 0 };
+function fecharPainel(){ $('painel').classList.remove('on'); if (atual) ignorar = { c: atual, visto: Date.now() }; atual = null; setTimeout(() => { pausado = false; }, 400); }
 function confirmar(){
   if (!atual) return;
   const v = $('p-qtd').value.trim();
