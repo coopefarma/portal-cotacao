@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#007a4d">
+<title>Contagem de Estoque · Drogaria Florânia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{--verde:#00a86b;--verde-escuro:#007a4d;--verde-claro:#e6f7f1;--texto:#1e293b;--cinza:#64748b;--borda:#e2e8f0;--fundo:#f4f7f6;--vermelho:#dc2626;--laranja:#ea580c}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--fundo);color:var(--texto);font-family:'DM Sans',system-ui,sans-serif;font-size:16px}
+  .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+  header{background:var(--verde-escuro);color:#fff;padding:12px 16px calc(12px) ;position:sticky;top:0;z-index:5}
+  header .t{font-weight:700;font-size:1.05rem}
+  header .s{font-size:.78rem;opacity:.85}
+  .tot{display:flex;gap:10px;margin-top:8px}
+  .tot div{flex:1;background:rgba(255,255,255,.14);border-radius:10px;padding:6px 10px}
+  .tot b{display:block;font-size:1.3rem;line-height:1.1}
+  .tot span{font-size:.72rem;opacity:.9}
+  main{padding:12px 16px 120px;max-width:640px;margin:0 auto}
+  .card{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:14px;margin-bottom:12px}
+  label.l{display:block;font-size:.72rem;font-weight:700;color:var(--cinza);text-transform:uppercase;letter-spacing:.4px;margin:0 0 4px}
+  input[type=text],input[type=number],input[type=search]{width:100%;padding:12px;border:1.5px solid var(--borda);border-radius:10px;font:inherit;font-size:1rem;background:#fff;color:var(--texto)}
+  input:focus{outline:none;border-color:var(--verde)}
+  .row{display:flex;gap:8px;align-items:flex-end}
+  .row > *{flex:1}
+  .btn{border:0;border-radius:12px;padding:13px 16px;font:inherit;font-weight:700;font-size:.98rem;cursor:pointer;background:var(--verde);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .btn:active{transform:scale(.98)}
+  .btn.cinza{background:#eef2f1;color:var(--texto)}
+  .btn.linha{background:#fff;color:var(--verde-escuro);border:1.5px solid var(--verde)}
+  .btn.verm{background:#fff;color:var(--vermelho);border:1.5px solid #fecaca}
+  .btn.full{width:100%}
+  .btn:disabled{opacity:.5}
+  #cam{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:4/3;display:none}
+  #cam.on{display:block}
+  #cam video{width:100%;height:100%;object-fit:cover;display:block}
+  #cam .mira{position:absolute;left:8%;right:8%;top:34%;height:32%;border:3px solid rgba(255,255,255,.85);border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
+  #cam .mira::after{content:'';position:absolute;left:6%;right:6%;top:50%;height:2px;background:#ef4444;opacity:.8}
+  #cam .msg{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-size:.85rem;text-shadow:0 1px 3px #000}
+  #cam .tbtn{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.45);color:#fff;border:0;border-radius:50%;width:44px;height:44px;font-size:1.2rem}
+  .ajuda{font-size:.8rem;color:var(--cinza);margin-top:8px;line-height:1.4}
+  .item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1f5f9}
+  .item:last-child{border-bottom:0}
+  .item .n{flex:1;min-width:0}
+  .item .n b{display:block;font-size:.92rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .n span{font-size:.75rem;color:var(--cinza)}
+  .item .q{font-size:1.25rem;font-weight:700;min-width:44px;text-align:right}
+  .item button{border:0;background:#f1f5f9;border-radius:10px;width:40px;height:40px;font-size:1rem}
+  .vazio{text-align:center;color:var(--cinza);padding:18px 0;font-size:.9rem}
+  .chip{display:inline-block;font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:999px;background:#fef3c7;color:#92400e;margin-left:4px;vertical-align:middle}
+  .chip.k{background:#fee2e2;color:#991b1b}
+  /* painel de quantidade */
+  #painel{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:flex-end;z-index:20}
+  #painel.on{display:flex}
+  #painel .box{background:#fff;width:100%;max-width:640px;margin:0 auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+  #painel .nome{font-size:1.05rem;font-weight:700;line-height:1.3}
+  #painel .cod{font-size:.85rem;color:var(--cinza);margin:2px 0 10px}
+  #painel .ja{background:var(--verde-claro);color:var(--verde-escuro);border-radius:10px;padding:8px 10px;font-size:.85rem;margin-bottom:10px}
+  #painel .aviso{background:#fff7ed;color:#9a3412;border-radius:10px;padding:8px 10px;font-size:.85rem;margin-bottom:10px}
+  #p-qtd{font-size:2rem;text-align:center;font-weight:700;padding:14px}
+  .modo{display:flex;gap:6px;margin:10px 0}
+  .modo button{flex:1;padding:10px;border-radius:10px;border:1.5px solid var(--borda);background:#fff;font:inherit;font-weight:600;font-size:.88rem}
+  .modo button.sel{border-color:var(--verde);background:var(--verde-claro);color:var(--verde-escuro)}
+  .rap{display:flex;gap:6px;margin-top:8px}
+  .rap button{flex:1;padding:10px 0;border-radius:10px;border:1px solid var(--borda);background:#f8fafc;font:inherit;font-weight:700}
+  #toast{position:fixed;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top));background:#0f172a;color:#fff;padding:12px 14px;border-radius:12px;font-size:.9rem;opacity:0;transform:translateY(-10px);transition:.25s;pointer-events:none;z-index:30;max-width:608px;margin:0 auto}
+  #toast.on{opacity:1;transform:none}
+  .barra{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--borda);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:6}
+  .barra .btn{flex:1}
+  .modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:25;padding:16px}
+  .modal.on{display:flex}
+  .modal .box{background:#fff;border-radius:16px;padding:18px;max-width:480px;width:100%}
+  .modal h3{margin:0 0 6px;font-size:1.05rem}
+  .modal p{margin:0 0 12px;font-size:.9rem;color:#334155;line-height:1.45}
+  .modal .acoes{display:flex;flex-direction:column;gap:8px}
+  details summary{cursor:pointer;font-weight:700;font-size:.9rem;color:var(--verde-escuro)}
+</style>
+</head>
+<body>
+<header>
+  <div class="t">📦 Contagem de Estoque</div>
+  <div class="s" id="h-sub">Drogaria Florânia</div>
+  <div class="tot">
+    <div><b id="t-itens">0</b><span>produtos contados</span></div>
+    <div><b id="t-unid">0</b><span>unidades</span></div>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <div class="row">
+      <div><label class="l" for="c-nome">Contagem</label><input type="text" id="c-nome" placeholder="Ex: Controlados" oninput="salvarCab()"></div>
+      <div><label class="l" for="c-resp">Quem conta</label><input type="text" id="c-resp" placeholder="Seu nome" oninput="salvarCab()"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div id="cam"><video id="video" playsinline muted></video><div class="mira"></div><div class="msg" id="cam-msg">Aponte para o código de barras</div><button class="tbtn" id="btn-luz" onclick="alternarLuz()" style="display:none" aria-label="Lanterna">🔦</button></div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn full" id="btn-cam" onclick="alternarCamera()">📷 Ligar câmera</button>
+    </div>
+    <div style="margin-top:12px">
+      <label class="l" for="m-cod">Ou digite / bipe o código</label>
+      <div class="row"><input type="text" id="m-cod" inputmode="numeric" placeholder="Código de barras" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();codigoManual()}"><button class="btn" style="flex:0 0 auto" onclick="codigoManual()">OK</button></div>
+    </div>
+    <div class="ajuda" id="lista-info"></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <b>Contados</b>
+      <input type="search" id="busca" placeholder="Procurar…" style="max-width:55%;padding:9px 10px" oninput="render()">
+    </div>
+    <div id="lista"></div>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>⚙️ Lista de produtos e outras opções</summary>
+      <div class="ajuda" style="margin-top:10px">Com a lista do App de Gestão carregada, o celular mostra o nome de cada produto ao bipar e avisa quando o código não existe no cadastro. Gere a lista em <b>App de Gestão → Produtos → 📋 Contagem de estoque → Baixar lista para o celular</b> e mande para este celular pelo WhatsApp.</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
+        <button class="btn linha full" onclick="document.getElementById('f-lista').click()">📥 Carregar lista de produtos</button>
+        <input type="file" id="f-lista" accept=".json,application/json" style="display:none" onchange="carregarLista(this)">
+        <button class="btn cinza full" onclick="novaContagem()">🗑️ Começar nova contagem</button>
+      </div>
+    </details>
+  </div>
+</main>
+
+<div class="barra">
+  <button class="btn" onclick="abrirExportar()">📤 Finalizar e exportar</button>
+</div>
+
+<!-- quantidade -->
+<div id="painel" onclick="if(event.target===this)fecharPainel()">
+  <div class="box">
+    <div class="nome" id="p-nome">—</div>
+    <div class="cod mono" id="p-cod"></div>
+    <div id="p-info"></div>
+    <label class="l" for="p-qtd">Quantidade</label>
+    <input type="number" id="p-qtd" inputmode="numeric" min="0" step="1" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmar()}">
+    <div class="rap"><button onclick="rapido(1)">1</button><button onclick="rapido(2)">2</button><button onclick="rapido(3)">3</button><button onclick="rapido(5)">5</button><button onclick="rapido(10)">10</button></div>
+    <div class="modo" id="p-modo" style="display:none">
+      <button id="m-somar" class="sel" onclick="setModo('somar')">➕ Somar ao que já tem</button>
+      <button id="m-subst" onclick="setModo('subst')">✏️ Substituir</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn cinza" style="flex:1" onclick="fecharPainel()">Cancelar</button>
+      <button class="btn" style="flex:2" onclick="confirmar()">✔ OK, próximo</button>
+    </div>
+  </div>
+</div>
+
+<!-- exportar -->
+<div class="modal" id="m-exp" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="box">
+    <h3>Finalizar e exportar</h3>
+    <p id="exp-resumo"></p>
+    <div class="acoes">
+      <button class="btn full" onclick="exportarGestao()">📊 Exportar para o App de Gestão</button>
+      <button class="btn linha full" onclick="exportarInova()">🏥 Exportar para o InovaFarma</button>
+      <button class="btn cinza full" onclick="document.getElementById('m-exp').classList.remove('on')">Voltar</button>
+    </div>
+    <div class="ajuda">O arquivo é compartilhado pelo próprio celular: escolha WhatsApp ou e-mail. A contagem continua salva aqui até você começar uma nova.</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* Contagem de Estoque — Drogaria Florânia (16/12/2026)
+   Lê o código pela câmera (BarcodeDetector do Chrome Android; ZXing de reserva), pede a quantidade,
+   guarda tudo no próprio celular (localStorage) e exporta CSV para o App de Gestão.
+   Exportar para o InovaFarma: aguardando o layout do arquivo de balanço. */
+const CHAVE = 'contagem_estoque_v1', CHAVE_LISTA = 'contagem_produtos_v1';
+let C = carregar();
+let LISTA = carregarLista0();     // { ean: {n, c, k} }
+let atual = null, modo = 'somar';
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2400); }
+function agora(){ return new Date().toISOString(); }
+function carregar(){
+  try { const s = localStorage.getItem(CHAVE); if (s) { const c = JSON.parse(s); if (c && c.itens) return c; } } catch(e){}
+  return { nome: '', resp: '', criado: agora(), itens: {} };
+}
+function salvar(){ try { localStorage.setItem(CHAVE, JSON.stringify(C)); } catch(e){ toast('Não consegui salvar no celular: ' + e.message); } }
+function carregarLista0(){ try { const s = localStorage.getItem(CHAVE_LISTA); if (s) return JSON.parse(s); } catch(e){} return null; }
+function salvarCab(){ C.nome = $('c-nome').value; C.resp = $('c-resp').value; salvar(); }
+
+/* ---------- códigos ---------- */
+function digitos(s){ return String(s || '').replace(/\D/g, ''); }
+function eanValido(c){
+  if (!/^\d+$/.test(c) || ![8, 12, 13, 14].includes(c.length)) return false;
+  const d = c.split('').map(Number), chk = d.pop();
+  let soma = 0; d.reverse().forEach((n, i) => { soma += n * (i % 2 === 0 ? 3 : 1); });
+  return (10 - (soma % 10)) % 10 === chk;
+}
+// DataMatrix da Anvisa / GS1: (01) GTIN-14 → EAN-13
+function normalizar(raw){
+  let s = String(raw || '').trim().replace(/^\]d2|^\]C1|^\]Q3/, '').replace(/\x1d/g, '|');
+  const m = s.match(/^\(?01\)?(\d{14})/);
+  if (m) s = m[1];
+  if (/^\d{14}$/.test(s) && s[0] === '0') s = s.slice(1);
+  if (/^\d{12}$/.test(s) && eanValido('0' + s)) s = '0' + s; // UPC-A
+  return s;
+}
+function produtoDe(ean){
+  if (!LISTA) return null;
+  return LISTA[ean] || LISTA[ean.replace(/^0+/, '')] || null;
+}
+
+/* ---------- câmera ---------- */
+let stream = null, detector = null, zx = null, loopOn = false, ultimo = '', repet = 0, pausado = false, luz = false;
+async function alternarCamera(){ if (stream) pararCamera(); else ligarCamera(); }
+async function ligarCamera(){
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  } catch(e){ stream = null; alert('Não consegui abrir a câmera: ' + e.message + '\n\nConfira se o Chrome tem permissão para usar a câmera.'); return; }
+  const v = $('video'); v.srcObject = stream; await v.play().catch(() => {});
+  $('cam').classList.add('on'); $('btn-cam').textContent = '⏹ Desligar câmera'; $('btn-cam').classList.add('cinza');
+  const tr = stream.getVideoTracks()[0];
+  try { const cap = tr.getCapabilities ? tr.getCapabilities() : {}; $('btn-luz').style.display = cap.torch ? '' : 'none';
+        if (cap.focusMode && cap.focusMode.includes('continuous')) tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {}); } catch(e){}
+  manterTela();
+  if ('BarcodeDetector' in window) {
+    try {
+      const sup = await BarcodeDetector.getSupportedFormats();
+      const quero = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'itf', 'code_39', 'data_matrix'];
+      detector = new BarcodeDetector({ formats: quero.filter(f => sup.includes(f)) });
+    } catch(e){ detector = null; }
+  }
+  if (detector) { loopOn = true; laco(); $('cam-msg').textContent = 'Aponte para o código de barras'; }
+  else usarZXing(v);
+}
+function pararCamera(){
+  loopOn = false;
+  if (zx) { try { zx.reset(); } catch(e){} zx = null; }
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null; luz = false;
+  $('cam').classList.remove('on'); $('btn-cam').textContent = '📷 Ligar câmera'; $('btn-cam').classList.remove('cinza');
+}
+async function laco(){
+  if (!loopOn) return;
+  const v = $('video');
+  if (!pausado && v.readyState >= 2) {
+    try {
+      const r = await detector.detect(v);
+      if (r && r.length) aoLer(r[0].rawValue); else { ultimo = ''; repet = 0; }
+    } catch(e){}
+  }
+  setTimeout(laco, 110);
+}
+function usarZXing(v){
+  $('cam-msg').textContent = 'Carregando leitor…';
+  const ok = () => {
+    try {
+      const hints = new Map(); hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+      zx = new ZXing.BrowserMultiFormatReader(hints, 150);
+      zx.decodeFromStream(stream, v, (res) => { if (res && !pausado) aoLer(res.getText()); });
+      $('cam-msg').textContent = 'Aponte para o código de barras';
+    } catch(e){ $('cam-msg').textContent = 'Leitor indisponível: digite o código abaixo'; }
+  };
+  if (window.ZXing) return ok();
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
+  s.onload = ok; s.onerror = () => { $('cam-msg').textContent = 'Sem internet para o leitor: digite o código abaixo'; };
+  document.head.appendChild(s);
+}
+// exige a mesma leitura 2 vezes seguidas (evita leitura errada) e confere o dígito verificador do EAN
+function aoLer(raw){
+  if (pausado) return;
+  const c = normalizar(raw);
+  if (!c) return;
+  if (/^\d+$/.test(c) && [8, 13, 14].includes(c.length) && !eanValido(c)) return;
+  if (c === ignorar.c && Date.now() < ignorar.ate) return;
+  if (c === ultimo) repet++; else { ultimo = c; repet = 1; }
+  if (detector && repet < 2) return;
+  ultimo = ''; repet = 0;
+  bip();
+  abrirPainel(c);
+}
+async function alternarLuz(){
+  if (!stream) return;
+  luz = !luz;
+  try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: luz }] }); } catch(e){ luz = false; }
+}
+let wake = null;
+async function manterTela(){ try { if ('wakeLock' in navigator) wake = await navigator.wakeLock.request('screen'); } catch(e){} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && stream) manterTela(); });
+let ac = null;
+function bip(){
+  try { navigator.vibrate && navigator.vibrate(70); } catch(e){}
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = 1450;
+    g.gain.setValueAtTime(.18, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .13);
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + .14);
+  } catch(e){}
+}
+
+/* ---------- quantidade ---------- */
+function codigoManual(){
+  const c = normalizar($('m-cod').value);
+  if (!c) { $('m-cod').focus(); return; }
+  $('m-cod').value = '';
+  abrirPainel(c);
+}
+function abrirPainel(c){
+  pausado = true; atual = c;
+  const p = produtoDe(c), it = C.itens[c];
+  $('p-nome').innerHTML = p ? esc(p.n) + (p.k ? '<span class="chip k">controlado</span>' : '') : (it && it.desc ? esc(it.desc) : 'Produto sem nome na lista');
+  $('p-cod').textContent = c;
+  let info = '';
+  if (LISTA && !p) info += '<div class="aviso">⚠️ Este código não está na lista de produtos. Confira se leu o código certo da caixa.</div>';
+  if (it) info += '<div class="ja">Já contado: <b>' + it.q + '</b> unidade(s). Escolha abaixo se soma ou substitui.</div>';
+  $('p-info').innerHTML = info;
+  $('p-modo').style.display = it ? 'flex' : 'none';
+  setModo('somar');
+  $('p-qtd').value = '';
+  $('painel').classList.add('on');
+  setTimeout(() => $('p-qtd').focus(), 80);
+}
+function setModo(m){ modo = m; $('m-somar').classList.toggle('sel', m === 'somar'); $('m-subst').classList.toggle('sel', m === 'subst'); }
+function rapido(n){ $('p-qtd').value = n; $('p-qtd').focus(); }
+// depois de fechar, ignora a mesma caixa por 3 s (senão a câmera, ainda nela, abre de novo)
+let ignorar = { c: '', ate: 0 };
+function fecharPainel(){ $('painel').classList.remove('on'); if (atual) ignorar = { c: atual, ate: Date.now() + 3000 }; atual = null; setTimeout(() => { pausado = false; }, 500); }
+function confirmar(){
+  if (!atual) return;
+  const v = $('p-qtd').value.trim();
+  if (v === '' || isNaN(Number(v)) || Number(v) < 0 || !Number.isInteger(Number(v))) { $('p-qtd').focus(); toast('Digite a quantidade (número inteiro)'); return; }
+  const q = Number(v), p = produtoDe(atual);
+  const it = C.itens[atual] || { q: 0, desc: p ? p.n : '', hist: [] };
+  const antes = it.q;
+  it.q = (C.itens[atual] && modo === 'somar') ? antes + q : q;
+  if (p && !it.desc) it.desc = p.n;
+  it.hist.push({ q, modo: C.itens[atual] ? modo : 'novo', em: agora() });
+  it.em = agora();
+  C.itens[atual] = it; salvar();
+  const nome = it.desc || atual;
+  fecharPainel(); render();
+  toast('✔ ' + nome.slice(0, 40) + ' — ' + it.q + (antes && modo === 'somar' ? ' (era ' + antes + ')' : ''));
+}
+
+/* ---------- lista ---------- */
+function render(){
+  const ks = Object.keys(C.itens);
+  $('t-itens').textContent = ks.length;
+  $('t-unid').textContent = ks.reduce((a, k) => a + C.itens[k].q, 0).toLocaleString('pt-BR');
+  $('c-nome').value = C.nome || ''; $('c-resp').value = C.resp || '';
+  $('h-sub').textContent = 'Drogaria Florânia' + (C.nome ? ' · ' + C.nome : '');
+  const f = ($('busca').value || '').trim().toLowerCase();
+  const lin = ks.map(k => ({ k, ...C.itens[k] }))
+    .filter(x => !f || x.k.includes(f) || (x.desc || '').toLowerCase().includes(f))
+    .sort((a, b) => (b.em || '').localeCompare(a.em || ''));
+  $('lista').innerHTML = lin.length ? lin.map(x => {
+    const p = produtoDe(x.k);
+    return '<div class="item"><div class="n"><b>' + esc(x.desc || 'Sem nome') + (p && p.k ? '<span class="chip k">ctrl</span>' : '') + (LISTA && !p ? '<span class="chip">fora da lista</span>' : '') + '</b><span class="mono">' + esc(x.k) + '</span></div>' +
+      '<div class="q">' + x.q + '</div>' +
+      '<button onclick="editar(\'' + x.k + '\')" aria-label="Editar">✏️</button><button onclick="apagar(\'' + x.k + '\')" aria-label="Apagar">🗑️</button></div>';
+  }).join('') : '<div class="vazio">' + (f ? 'Nada encontrado.' : 'Nenhum produto contado ainda.<br>Ligue a câmera e aponte para o código de barras.') + '</div>';
+  const n = LISTA ? Object.keys(LISTA).length : 0;
+  $('lista-info').innerHTML = LISTA ? '✅ Lista de produtos carregada (' + n.toLocaleString('pt-BR') + ' códigos' + (localStorage.getItem(CHAVE_LISTA + '_em') ? ', gerada em ' + esc(localStorage.getItem(CHAVE_LISTA + '_em')) : '') + ').'
+    : 'Sem lista de produtos: o celular conta só pelo código. Os nomes aparecem depois, no App de Gestão.';
+}
+function editar(k){
+  const it = C.itens[k]; if (!it) return;
+  const v = prompt('Quantidade de ' + (it.desc || k) + ':', it.q);
+  if (v === null) return;
+  const q = Number(String(v).replace(',', '.'));
+  if (!Number.isInteger(q) || q < 0) { alert('Digite um número inteiro.'); return; }
+  it.hist.push({ q, modo: 'editado', em: agora() }); it.q = q; it.em = agora(); salvar(); render();
+}
+function apagar(k){
+  const it = C.itens[k]; if (!it) return;
+  if (!confirm('Tirar ' + (it.desc || k) + ' (' + it.q + ' un.) da contagem?')) return;
+  delete C.itens[k]; salvar(); render();
+}
+function novaContagem(){
+  const n = Object.keys(C.itens).length;
+  if (n && !confirm('Apagar a contagem atual (' + n + ' produtos) e começar outra?\n\nSe ainda não exportou, cancele e exporte antes.')) return;
+  try { const h = JSON.parse(localStorage.getItem(CHAVE + '_hist') || '[]'); if (n) h.unshift(C); localStorage.setItem(CHAVE + '_hist', JSON.stringify(h.slice(0, 5))); } catch(e){}
+  C = { nome: '', resp: C.resp || '', criado: agora(), itens: {} }; salvar(); render(); toast('Nova contagem iniciada');
+}
+function carregarLista(inp){
+  const f = inp.files && inp.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const j = JSON.parse(r.result);
+      const arr = j.produtos || j;
+      const m = {};
+      arr.forEach(p => (p.e || []).forEach(e => { m[e] = { n: p.n, c: p.c, k: !!p.k }; }));
+      if (!Object.keys(m).length) throw new Error('arquivo sem produtos');
+      LISTA = m;
+      localStorage.setItem(CHAVE_LISTA, JSON.stringify(m));
+      localStorage.setItem(CHAVE_LISTA + '_em', j.gerado_em || '');
+      // completa o nome dos itens já contados
+      Object.keys(C.itens).forEach(k => { const p = produtoDe(k); if (p && !C.itens[k].desc) C.itens[k].desc = p.n; });
+      salvar(); render(); toast('Lista carregada: ' + Object.keys(m).length.toLocaleString('pt-BR') + ' códigos');
+    } catch(e){ alert('Não consegui ler a lista: ' + e.message); }
+    inp.value = '';
+  };
+  r.readAsText(f);
+}
+
+/* ---------- exportar ---------- */
+function abrirExportar(){
+  const ks = Object.keys(C.itens);
+  if (!ks.length) { toast('Nada contado ainda'); return; }
+  const un = ks.reduce((a, k) => a + C.itens[k].q, 0);
+  $('exp-resumo').textContent = ks.length + ' produto(s), ' + un.toLocaleString('pt-BR') + ' unidade(s)' + (C.nome ? ' · ' + C.nome : '') + (C.resp ? ' · por ' + C.resp : '') + '.';
+  $('m-exp').classList.add('on');
+}
+function carimbo(){ const d = new Date(), z = n => String(n).padStart(2, '0'); return d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '_' + z(d.getHours()) + z(d.getMinutes()); }
+function slug(s){ return (s || 'contagem').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '').toLowerCase() || 'contagem'; }
+function csvCampo(s){ s = String(s == null ? '' : s); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+async function compartilhar(nome, conteudo, tipo, texto){
+  const blob = new Blob([conteudo], { type: tipo });
+  const file = new File([blob], nome, { type: tipo });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: nome, text: texto }); return; }
+  } catch(e){ if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  toast('Arquivo salvo em Downloads: ' + nome);
+}
+function exportarGestao(){
+  const ks = Object.keys(C.itens).sort();
+  let s = '# contagem;' + csvCampo(C.nome) + ';' + csvCampo(C.resp) + ';' + new Date().toLocaleString('pt-BR') + '\n';
+  s += 'ean;quantidade;descricao;contado_em\n';
+  ks.forEach(k => { const it = C.itens[k]; s += k + ';' + it.q + ';' + csvCampo(it.desc) + ';' + (it.em || '') + '\n'; });
+  compartilhar('contagem_' + slug(C.nome) + '_' + carimbo() + '.csv', s, 'text/csv', 'Contagem de estoque ' + (C.nome || '') + ' — ' + ks.length + ' produtos');
+}
+function exportarInova(){
+  alert('O formato de arquivo que o InovaFarma importa no Balanço de Estoque ainda está sendo confirmado com o suporte.\n\nAssim que tiver o modelo, este botão passa a gerar o arquivo certo. Por enquanto, use "Exportar para o App de Gestão".');
+}
+
+render();
+if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostname)) $('lista-info').innerHTML += '<br>⚠️ Abra este app pelo endereço https:// — sem isso o Chrome bloqueia a câmera.';
+</script>
+</body>
+</html>
