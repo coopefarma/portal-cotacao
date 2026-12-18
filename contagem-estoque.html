@@ -12,12 +12,16 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;background:var(--fundo);color:var(--texto);font-family:'DM Sans',system-ui,sans-serif;font-size:16px}
   .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
-  header{background:var(--verde-escuro);color:#fff;padding:12px 16px calc(12px) ;position:sticky;top:0;z-index:5}
+  .topo{position:sticky;top:0;z-index:5;background:var(--fundo);box-shadow:0 2px 8px rgba(15,23,42,.12)}
+  header{background:var(--verde-escuro);color:#fff;padding:8px 16px}
+  header .hl{display:flex;align-items:center;gap:10px}
+  header .sub{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;opacity:.9;font:inherit;font-size:.8rem;padding:4px 0 0;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .camwrap{padding:8px 16px 10px;max-width:640px;margin:0 auto}
   header .t{font-weight:700;font-size:1.05rem}
   header .s{font-size:.78rem;opacity:.85}
-  .tot{display:flex;gap:10px;margin-top:8px}
-  .tot div{flex:1;background:rgba(255,255,255,.14);border-radius:10px;padding:6px 10px}
-  .tot b{display:block;font-size:1.3rem;line-height:1.1}
+  .tot{display:flex;gap:8px;margin-left:auto}
+  .tot div{background:rgba(255,255,255,.14);border-radius:10px;padding:4px 10px;text-align:center;min-width:72px}
+  .tot b{display:block;font-size:1.15rem;line-height:1.1}
   .tot span{font-size:.72rem;opacity:.9}
   main{padding:12px 16px 120px;max-width:640px;margin:0 auto}
   .card{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:14px;margin-bottom:12px}
@@ -33,7 +37,7 @@
   .btn.verm{background:#fff;color:var(--vermelho);border:1.5px solid #fecaca}
   .btn.full{width:100%}
   .btn:disabled{opacity:.5}
-  #cam{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:4/3;display:none}
+  #cam{position:relative;background:#000;border-radius:14px;overflow:hidden;height:min(32vh,260px);display:none}
   #cam.on{display:block}
   #cam video{width:100%;height:100%;object-fit:cover;display:block}
   #cam .mira{position:absolute;left:8%;right:8%;top:34%;height:32%;border:3px solid rgba(255,255,255,.85);border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
@@ -46,6 +50,7 @@
   .item .n{flex:1;min-width:0}
   .item .n b{display:block;font-size:.92rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .item .n span{font-size:.75rem;color:var(--cinza)}
+  .item .n .fab{font-weight:600}
   .item .q{font-size:1.25rem;font-weight:700;min-width:44px;text-align:right}
   .item button{border:0;background:#f1f5f9;border-radius:10px;width:40px;height:40px;font-size:1rem}
   .vazio{text-align:center;color:var(--cinza);padding:18px 0;font-size:.9rem}
@@ -65,10 +70,12 @@
   .modo button.sel{border-color:var(--verde);background:var(--verde-claro);color:var(--verde-escuro)}
   .rap{display:flex;gap:6px;margin-top:8px}
   .rap button{flex:1;padding:10px 0;border-radius:10px;border:1px solid var(--borda);background:#f8fafc;font:inherit;font-weight:700}
-  #toast{position:fixed;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top));background:#0f172a;color:#fff;padding:12px 14px;border-radius:12px;font-size:.9rem;opacity:0;transform:translateY(-10px);transition:.25s;pointer-events:none;z-index:30;max-width:608px;margin:0 auto}
+  #toast{position:fixed;left:16px;right:16px;bottom:calc(104px + env(safe-area-inset-bottom));background:#0f172a;color:#fff;padding:12px 14px;border-radius:12px;font-size:.9rem;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:30;max-width:608px;margin:0 auto}
   #toast.on{opacity:1;transform:none}
   .barra{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--borda);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:6}
-  .barra .btn{flex:1}
+  .barra{flex-direction:column;gap:4px}
+  .barra .btn{flex:1;width:100%}
+  .barra .rod{background:none;border:0;font:inherit;font-size:.72rem;color:var(--cinza);padding:0;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
   .modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:25;padding:16px}
   .modal.on{display:flex}
   .modal .box{background:#fff;border-radius:16px;padding:18px;max-width:480px;width:100%}
@@ -79,35 +86,29 @@
 </style>
 </head>
 <body>
+<!-- topo fixo: totais, setor/quem conta, câmera e código (18/12/2026) -->
+<div class="topo">
 <header>
-  <div class="t">📦 Contagem de Estoque</div>
-  <div class="s" id="h-sub">Drogaria Florânia</div>
-  <div class="tot">
-    <div><b id="t-itens">0</b><span>produtos contados</span></div>
-    <div><b id="t-unid">0</b><span>unidades</span></div>
+  <div class="hl">
+    <div class="t">📦 Contagem</div>
+    <div class="tot">
+      <div><b id="t-itens">0</b><span>produtos</span></div>
+      <div><b id="t-unid">0</b><span>unidades</span></div>
+    </div>
   </div>
 </header>
+<div class="camwrap">
+  <div id="cam"><video id="video" playsinline muted></video><div class="mira"></div><div class="msg" id="cam-msg">Aponte para o código de barras</div><button class="tbtn" id="btn-luz" onclick="alternarLuz()" style="display:none" aria-label="Lanterna">🔦</button></div>
+  <div class="row" style="margin-top:8px">
+    <button class="btn" style="flex:0 0 auto" id="btn-cam" onclick="alternarCamera()">📷 Ligar câmera</button>
+    <input type="text" id="m-cod" inputmode="numeric" placeholder="ou digite o código" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();codigoManual()}">
+    <button class="btn cinza" style="flex:0 0 auto" onclick="codigoManual()">OK</button>
+  </div>
+</div>
+</div>
 
 <main>
-  <div class="card">
-    <div class="row">
-      <div><label class="l" for="c-nome">Contagem</label><input type="text" id="c-nome" placeholder="Ex: Controlados" oninput="salvarCab()"></div>
-      <div><label class="l" for="c-resp">Quem conta</label><input type="text" id="c-resp" placeholder="Seu nome" oninput="salvarCab()"></div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div id="cam"><video id="video" playsinline muted></video><div class="mira"></div><div class="msg" id="cam-msg">Aponte para o código de barras</div><button class="tbtn" id="btn-luz" onclick="alternarLuz()" style="display:none" aria-label="Lanterna">🔦</button></div>
-    <div style="display:flex;gap:8px;margin-top:10px">
-      <button class="btn full" id="btn-cam" onclick="alternarCamera()">📷 Ligar câmera</button>
-    </div>
-    <div style="margin-top:12px">
-      <label class="l" for="m-cod">Ou digite / bipe o código</label>
-      <div class="row"><input type="text" id="m-cod" inputmode="numeric" placeholder="Código de barras" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();codigoManual()}"><button class="btn" style="flex:0 0 auto" onclick="codigoManual()">OK</button></div>
-    </div>
-    <div class="ajuda">A quantidade já vem <b>1</b>: para contar caixa por caixa, é só bipar e tocar em OK. Com várias iguais na mão, digite o total antes do OK.</div>
-    <div class="ajuda" id="lista-info"></div>
-  </div>
+  <div class="ajuda" style="margin:0 2px 10px">A quantidade já vem <b>1</b>: para contar caixa por caixa, é só bipar e tocar em OK. Com várias iguais na mão, digite o total antes do OK.<br><span id="lista-info"></span></div>
 
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -132,6 +133,17 @@
 
 <div class="barra">
   <button class="btn" onclick="abrirExportar()">📤 Finalizar e exportar</button>
+  <button class="rod" id="h-sub" onclick="editarCab()"></button>
+</div>
+
+<!-- janela: setor e quem conta (abre ao ligar a câmera a primeira vez) -->
+<div class="modal" id="m-cab">
+  <div class="box">
+    <h3>Antes de começar</h3>
+    <label class="l" for="c-nome">Contagem (setor)</label><input type="text" id="c-nome" placeholder="Ex: Controlados – área de venda" oninput="salvarCab()" onkeydown="if(event.key==='Enter'){event.preventDefault();$('c-resp').focus()}">
+    <label class="l" for="c-resp" style="margin-top:10px">Quem conta</label><input type="text" id="c-resp" placeholder="Seu nome" oninput="salvarCab()" onkeydown="if(event.key==='Enter'){event.preventDefault();okCab()}">
+    <button class="btn full" style="margin-top:14px" onclick="okCab()">✔ OK, começar a contar</button>
+  </div>
 </div>
 
 <!-- quantidade -->
@@ -191,6 +203,16 @@ function carregar(){
 function salvar(){ try { localStorage.setItem(CHAVE, JSON.stringify(C)); } catch(e){ toast('Não consegui salvar no celular: ' + e.message); } }
 function carregarLista0(){ try { const s = localStorage.getItem(CHAVE_LISTA); if (s) return JSON.parse(s); } catch(e){} return null; }
 function salvarCab(){ C.nome = $('c-nome').value; C.resp = $('c-resp').value; salvar(); }
+// setor e quem conta: depois do OK saem da tela (ficam guardados) e aparecem numa linha no topo; tocar nela edita
+let depoisCab = null;   // o que fazer depois do OK (ligar a câmera, abrir o código digitado)
+function pedirCab(acao){ depoisCab = acao || null; $('c-nome').value = C.nome || ''; $('c-resp').value = C.resp || ''; $('m-cab').classList.add('on'); setTimeout(() => $(C.nome ? 'c-resp' : 'c-nome').focus(), 80); }
+function okCab(){
+  salvarCab();
+  if (!C.nome) { if (!confirm('Começar sem dar nome à contagem (setor)?')) { $('c-nome').focus(); return; } }
+  C.cabOk = true; salvar(); $('m-cab').classList.remove('on'); render();
+  const a = depoisCab; depoisCab = null; if (a) a();
+}
+function editarCab(){ pedirCab(null); }
 
 /* ---------- códigos ---------- */
 function digitos(s){ return String(s || '').replace(/\D/g, ''); }
@@ -216,13 +238,13 @@ function produtoDe(ean){
 
 /* ---------- câmera ---------- */
 let stream = null, detector = null, zx = null, loopOn = false, ultimo = '', repet = 0, pausado = false, luz = false;
-async function alternarCamera(){ if (stream) pararCamera(); else ligarCamera(); }
+async function alternarCamera(){ if (stream) pararCamera(); else if (!C.cabOk) pedirCab(ligarCamera); else ligarCamera(); }
 async function ligarCamera(){
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
   } catch(e){ stream = null; alert('Não consegui abrir a câmera: ' + e.message + '\n\nConfira se o Chrome tem permissão para usar a câmera.'); return; }
   const v = $('video'); v.srcObject = stream; await v.play().catch(() => {});
-  $('cam').classList.add('on'); $('btn-cam').textContent = '⏹ Desligar câmera'; $('btn-cam').classList.add('cinza');
+  $('cam').classList.add('on'); $('btn-cam').textContent = '⏹ Desligar'; $('btn-cam').classList.add('cinza');
   const tr = stream.getVideoTracks()[0];
   try { const cap = tr.getCapabilities ? tr.getCapabilities() : {}; $('btn-luz').style.display = cap.torch ? '' : 'none';
         if (cap.focusMode && cap.focusMode.includes('continuous')) tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {}); } catch(e){}
@@ -310,6 +332,7 @@ function bip(){
 function codigoManual(){
   const c = normalizar($('m-cod').value);
   if (!c) { $('m-cod').focus(); return; }
+  if (!C.cabOk) { pedirCab(codigoManual); return; }
   $('m-cod').value = '';
   abrirPainel(c);
 }
@@ -317,7 +340,7 @@ function abrirPainel(c){
   pausado = true; atual = c;
   const p = produtoDe(c), it = C.itens[c];
   $('p-nome').innerHTML = p ? esc(p.n) + (p.k ? '<span class="chip k">controlado</span>' : '') : (it && it.desc ? esc(it.desc) : 'Produto sem nome na lista');
-  $('p-cod').textContent = c;
+  $('p-cod').textContent = c + (p && p.f ? '  ·  ' + p.f : '');
   let info = '';
   if (LISTA && !p) info += '<div class="aviso">⚠️ Este código não está na lista de produtos. Confira se leu o código certo da caixa.</div>';
   if (it) info += '<div class="ja">Já contado: <b>' + it.q + '</b> unidade(s). Escolha abaixo se soma ou substitui.</div>';
@@ -357,14 +380,14 @@ function render(){
   $('t-itens').textContent = ks.length;
   $('t-unid').textContent = ks.reduce((a, k) => a + C.itens[k].q, 0).toLocaleString('pt-BR');
   $('c-nome').value = C.nome || ''; $('c-resp').value = C.resp || '';
-  $('h-sub').textContent = 'Drogaria Florânia' + (C.nome ? ' · ' + C.nome : '');
+  $('h-sub').textContent = C.cabOk ? '📍 ' + (C.nome || 'sem nome') + (C.resp ? '  ·  👤 ' + C.resp : '') + '  ✏️' : 'Setor e quem conta: toque para preencher';
   const f = ($('busca').value || '').trim().toLowerCase();
   const lin = ks.map(k => ({ k, ...C.itens[k] }))
     .filter(x => !f || x.k.includes(f) || (x.desc || '').toLowerCase().includes(f))
     .sort((a, b) => (b.em || '').localeCompare(a.em || ''));
   $('lista').innerHTML = lin.length ? lin.map(x => {
     const p = produtoDe(x.k);
-    return '<div class="item"><div class="n"><b>' + esc(x.desc || 'Sem nome') + (p && p.k ? '<span class="chip k">ctrl</span>' : '') + (LISTA && !p ? '<span class="chip">fora da lista</span>' : '') + '</b><span class="mono">' + esc(x.k) + '</span></div>' +
+    return '<div class="item"><div class="n"><b>' + esc(x.desc || 'Sem nome') + (p && p.k ? '<span class="chip k">ctrl</span>' : '') + (LISTA && !p ? '<span class="chip">fora da lista</span>' : '') + '</b><span class="mono">' + esc(x.k) + '</span>' + (p && p.f ? '<span class="fab"> · ' + esc(p.f) + '</span>' : '') + '</div>' +
       '<div class="q">' + x.q + '</div>' +
       '<button onclick="editar(\'' + x.k + '\')" aria-label="Editar">✏️</button><button onclick="apagar(\'' + x.k + '\')" aria-label="Apagar">🗑️</button></div>';
   }).join('') : '<div class="vazio">' + (f ? 'Nada encontrado.' : 'Nenhum produto contado ainda.<br>Ligue a câmera e aponte para o código de barras.') + '</div>';
@@ -389,7 +412,7 @@ function novaContagem(){
   const n = Object.keys(C.itens).length;
   if (n && !confirm('Apagar a contagem atual (' + n + ' produtos) e começar outra?\n\nSe ainda não exportou, cancele e exporte antes.')) return;
   try { const h = JSON.parse(localStorage.getItem(CHAVE + '_hist') || '[]'); if (n) h.unshift(C); localStorage.setItem(CHAVE + '_hist', JSON.stringify(h.slice(0, 5))); } catch(e){}
-  C = { nome: '', resp: C.resp || '', criado: agora(), itens: {} }; salvar(); render(); toast('Nova contagem iniciada');
+  C = { nome: '', resp: C.resp || '', criado: agora(), itens: {}, cabOk: false }; salvar(); render(); window.scrollTo(0, 0); toast('Nova contagem iniciada');
 }
 function carregarLista(inp){
   const f = inp.files && inp.files[0]; if (!f) return;
@@ -399,7 +422,7 @@ function carregarLista(inp){
       const j = JSON.parse(r.result);
       const arr = j.produtos || j;
       const m = {};
-      arr.forEach(p => (p.e || []).forEach(e => { m[e] = { n: p.n, c: p.c, k: !!p.k }; }));
+      arr.forEach(p => (p.e || []).forEach(e => { m[e] = { n: p.n, c: p.c, k: !!p.k, f: p.f || '' }; }));
       if (!Object.keys(m).length) throw new Error('arquivo sem produtos');
       LISTA = m;
       localStorage.setItem(CHAVE_LISTA, JSON.stringify(m));
