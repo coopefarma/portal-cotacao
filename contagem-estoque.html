@@ -51,6 +51,9 @@
   .item .n b{display:block;font-size:.92rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .item .n span{font-size:.75rem;color:var(--cinza)}
   .item .n .fab{font-weight:600}
+  .item .n .chip{font-size:.66rem;padding:1px 6px}
+  .item .n .chip.k{color:#991b1b}
+  .item .n .chip:not(.k){color:#92400e}
   .item .q{font-size:1.25rem;font-weight:700;min-width:44px;text-align:right}
   .item button{border:0;background:#f1f5f9;border-radius:10px;width:40px;height:40px;font-size:1rem}
   .vazio{text-align:center;color:var(--cinza);padding:18px 0;font-size:.9rem}
@@ -387,7 +390,9 @@ function render(){
     .sort((a, b) => (b.em || '').localeCompare(a.em || ''));
   $('lista').innerHTML = lin.length ? lin.map(x => {
     const p = produtoDe(x.k);
-    return '<div class="item"><div class="n"><b>' + esc(x.desc || 'Sem nome') + (p && p.k ? '<span class="chip k">ctrl</span>' : '') + (LISTA && !p ? '<span class="chip">fora da lista</span>' : '') + '</b><span class="mono">' + esc(x.k) + '</span>' + (p && p.f ? '<span class="fab"> · ' + esc(p.f) + '</span>' : '') + '</div>' +
+    // a marca fica na 2ª linha: no fim do nome ela sumia junto quando o nome comprido era cortado com "…"
+    return '<div class="item"><div class="n"><b>' + esc(x.desc || 'Sem nome') + '</b><span class="mono">' + esc(x.k) + '</span>' + (p && p.f ? '<span class="fab"> · ' + esc(p.f) + '</span>' : '') +
+      (p && p.k ? ' <span class="chip k">ctrl</span>' : '') + (LISTA && !p ? ' <span class="chip">fora da lista</span>' : '') + '</div>' +
       '<div class="q">' + x.q + '</div>' +
       '<button onclick="editar(\'' + x.k + '\')" aria-label="Editar">✏️</button><button onclick="apagar(\'' + x.k + '\')" aria-label="Apagar">🗑️</button></div>';
   }).join('') : '<div class="vazio">' + (f ? 'Nada encontrado.' : 'Nenhum produto contado ainda.<br>Ligue a câmera e aponte para o código de barras.') + '</div>';
