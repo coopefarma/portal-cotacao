@@ -133,8 +133,8 @@
         <input type="file" id="f-lista" style="display:none" onchange="carregarLista(this)">
         <label class="l" for="c-base" style="margin-top:4px">Valor mostrado no topo</label>
         <select id="c-base" onchange="setBaseValor(this.value)" style="padding:10px;border-radius:10px;border:1px solid #cbd5e1;font-size:1rem">
-          <option value="m">Custo médio (recomendado)</option>
-          <option value="u">Preço de custo do cadastro</option>
+          <option value="u">Preço de custo (o mesmo do InovaFarma)</option>
+          <option value="m">Custo médio</option>
           <option value="p">Preço de compra (sem imposto)</option>
         </select>
         <button class="btn cinza full" onclick="novaContagem()">🗑️ Começar nova contagem</button>
@@ -387,11 +387,11 @@ function confirmar(){
 }
 
 /* ---------- valor do que já foi contado (18/12/2026) ---------- */
-// custo médio é o padrão (18/12/2026): o PrecoCusto do cadastro às vezes fica desatualizado (Glifage, Aerodini)
-const BASES = { m: ['a custo médio', 'Valor pelo custo médio'], u: ['a custo cad.', 'Valor pelo preço de custo do cadastro'], p: ['a compra', 'Valor pelo preço de compra (sem imposto)'] };
-function baseValor(){ try { const v = localStorage.getItem('contagem_base_valor_v2'); return BASES[v] ? v : 'm'; } catch(e){ return 'm'; } }
-function setBaseValor(v){ try { localStorage.setItem('contagem_base_valor_v2', BASES[v] ? v : 'm'); } catch(e){} render(); }
-function trocarBaseValor(){ const o = ['m', 'u', 'p']; setBaseValor(o[(o.indexOf(baseValor()) + 1) % 3]); toast(BASES[baseValor()][1]); }
+// preço de custo é o padrão (18/12/2026): é a base do Fechamento Mensal do InovaFarma e do Dashboard do App de Gestão
+const BASES = { u: ['a custo', 'Valor pelo preço de custo'], m: ['a custo médio', 'Valor pelo custo médio'], p: ['a compra', 'Valor pelo preço de compra (sem imposto)'] };
+function baseValor(){ try { const v = localStorage.getItem('contagem_base_valor_v3'); return BASES[v] ? v : 'u'; } catch(e){ return 'u'; } }
+function setBaseValor(v){ try { localStorage.setItem('contagem_base_valor_v3', BASES[v] ? v : 'u'); } catch(e){} render(); }
+function trocarBaseValor(){ const o = ['u', 'm', 'p']; setBaseValor(o[(o.indexOf(baseValor()) + 1) % 3]); toast(BASES[baseValor()][1]); }
 function fmtValor(v){
   if (v >= 100000) return 'R$ ' + (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 }) + ' mil';
   if (v >= 10000) return 'R$ ' + (v / 1000).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' mil';
