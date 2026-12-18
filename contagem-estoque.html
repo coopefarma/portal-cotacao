@@ -446,7 +446,7 @@ function exportarGestao(){
   compartilhar('contagem_' + slug(C.nome) + '_' + carimbo() + '.csv', s, 'text/csv', 'Contagem de estoque ' + (C.nome || '') + ' — ' + ks.length + ' produtos');
 }
 function exportarInova(){
-  alert('O formato de arquivo que o InovaFarma importa no Balanço de Estoque ainda está sendo confirmado com o suporte.\n\nAssim que tiver o modelo, este botão passa a gerar o arquivo certo. Por enquanto, use "Exportar para o App de Gestão".');
+  alert('O arquivo para o InovaFarma sai do App de Gestão, porque ele desconta as vendas feitas durante a contagem.\n\n1) Exporte aqui para o App de Gestão.\n2) No App de Gestão: Produtos → Contagem de estoque → Comparar.\n3) Clique em "Arquivo para o InovaFarma".');
 }
 
 render();
