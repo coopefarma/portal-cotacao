@@ -19,8 +19,8 @@
   .camwrap{padding:8px 16px 10px;max-width:640px;margin:0 auto}
   header .t{font-weight:700;font-size:1.05rem}
   header .s{font-size:.78rem;opacity:.85}
-  .tot{display:flex;gap:8px;margin-left:auto}
-  .tot div{background:rgba(255,255,255,.14);border-radius:10px;padding:4px 10px;text-align:center;min-width:72px}
+  .tot{display:flex;gap:6px;margin-left:auto}
+  .tot div{background:rgba(255,255,255,.14);border-radius:10px;padding:4px 8px;text-align:center;min-width:60px;white-space:nowrap}
   .tot b{display:block;font-size:1.15rem;line-height:1.1}
   .tot span{font-size:.72rem;opacity:.9}
   main{padding:12px 16px 120px;max-width:640px;margin:0 auto}
@@ -97,6 +97,7 @@
     <div class="tot">
       <div><b id="t-itens">0</b><span>produtos</span></div>
       <div><b id="t-unid">0</b><span>unidades</span></div>
+      <div onclick="trocarBaseValor()"><b id="t-valor">—</b><span id="t-valor-l">a custo</span></div>
     </div>
   </div>
 </header>
@@ -124,10 +125,18 @@
   <div class="card">
     <details>
       <summary>⚙️ Lista de produtos e outras opções</summary>
-      <div class="ajuda" style="margin-top:10px">Com a lista do App de Gestão carregada, o celular mostra o nome de cada produto ao bipar e avisa quando o código não existe no cadastro. Gere a lista em <b>App de Gestão → Produtos → 📋 Contagem de estoque → Baixar lista para o celular</b> e mande para este celular pelo WhatsApp.</div>
+      <div class="ajuda" style="margin-top:10px">Com a lista do App de Gestão carregada, o celular mostra o nome de cada produto ao bipar e avisa quando o código não existe no cadastro. No <b>Wi-Fi da farmácia</b>: toque em <b>1) Baixar lista</b> (o arquivo vai para Downloads) e depois em <b>2) Carregar lista de produtos</b>. Fora da farmácia, use o App de Gestão.</div>
       <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
-        <button class="btn linha full" onclick="document.getElementById('f-lista').click()">📥 Carregar lista de produtos</button>
+        <a class="btn cinza full" style="text-decoration:none" href="http://192.168.0.200:5000/contagem/produtos?escopo=controlados&amp;baixar=1">⬇ 1) Baixar lista de controlados e antimicrobianos (Wi-Fi da farmácia)</a>
+        <a class="btn cinza full" style="text-decoration:none" href="http://192.168.0.200:5000/contagem/produtos?escopo=todos&amp;baixar=1">⬇ 1) Baixar lista de todos os produtos (Wi-Fi da farmácia)</a>
+        <button class="btn linha full" onclick="document.getElementById('f-lista').click()">📥 2) Carregar lista de produtos</button>
         <input type="file" id="f-lista" style="display:none" onchange="carregarLista(this)">
+        <label class="l" for="c-base" style="margin-top:4px">Valor mostrado no topo</label>
+        <select id="c-base" onchange="setBaseValor(this.value)" style="padding:10px;border-radius:10px;border:1px solid #cbd5e1;font-size:1rem">
+          <option value="m">Custo médio (recomendado)</option>
+          <option value="u">Preço de custo do cadastro</option>
+          <option value="p">Preço de compra (sem imposto)</option>
+        </select>
         <button class="btn cinza full" onclick="novaContagem()">🗑️ Começar nova contagem</button>
       </div>
     </details>
@@ -377,11 +386,35 @@ function confirmar(){
   toast('✔ ' + nome.slice(0, 40) + ' — ' + it.q + (antes && modo === 'somar' ? ' (era ' + antes + ')' : ''));
 }
 
+/* ---------- valor do que já foi contado (18/12/2026) ---------- */
+// custo médio é o padrão (18/12/2026): o PrecoCusto do cadastro às vezes fica desatualizado (Glifage, Aerodini)
+const BASES = { m: ['a custo médio', 'Valor pelo custo médio'], u: ['a custo cad.', 'Valor pelo preço de custo do cadastro'], p: ['a compra', 'Valor pelo preço de compra (sem imposto)'] };
+function baseValor(){ try { const v = localStorage.getItem('contagem_base_valor_v2'); return BASES[v] ? v : 'm'; } catch(e){ return 'm'; } }
+function setBaseValor(v){ try { localStorage.setItem('contagem_base_valor_v2', BASES[v] ? v : 'm'); } catch(e){} render(); }
+function trocarBaseValor(){ const o = ['m', 'u', 'p']; setBaseValor(o[(o.indexOf(baseValor()) + 1) % 3]); toast(BASES[baseValor()][1]); }
+function fmtValor(v){
+  if (v >= 100000) return 'R$ ' + (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 }) + ' mil';
+  if (v >= 10000) return 'R$ ' + (v / 1000).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' mil';
+  return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: v >= 1000 ? 0 : 2, maximumFractionDigits: v >= 1000 ? 0 : 2 });
+}
+function renderValor(ks){
+  const b = baseValor();
+  $('t-valor-l').textContent = BASES[b][0];
+  if ($('c-base')) $('c-base').value = b;
+  const temPreco = LISTA && Object.values(LISTA).some(x => x[b]);
+  if (!temPreco) { $('t-valor').textContent = '—'; $('t-valor-l').textContent = 'baixe a lista'; return; }
+  let v = 0;
+  // sem custo médio (produto sem entrada), usa o preço de custo do cadastro
+  ks.forEach(k => { const p = produtoDe(k); if (p) v += C.itens[k].q * (p[b] || (b === 'm' ? p.u : 0) || 0); });
+  $('t-valor').textContent = fmtValor(v);
+}
+
 /* ---------- lista ---------- */
 function render(){
   const ks = Object.keys(C.itens);
   $('t-itens').textContent = ks.length;
   $('t-unid').textContent = ks.reduce((a, k) => a + C.itens[k].q, 0).toLocaleString('pt-BR');
+  renderValor(ks);
   $('c-nome').value = C.nome || ''; $('c-resp').value = C.resp || '';
   $('h-sub').textContent = C.cabOk ? '📍 ' + (C.nome || 'sem nome') + (C.resp ? '  ·  👤 ' + C.resp : '') + '  ✏️' : 'Setor e quem conta: toque para preencher';
   const f = ($('busca').value || '').trim().toLowerCase();
@@ -427,7 +460,7 @@ function carregarLista(inp){
       const j = JSON.parse(r.result);
       const arr = j.produtos || j;
       const m = {};
-      arr.forEach(p => (p.e || []).forEach(e => { m[e] = { n: p.n, c: p.c, k: !!p.k, f: p.f || '' }; }));
+      arr.forEach(p => (p.e || []).forEach(e => { m[e] = { n: p.n, c: p.c, k: !!p.k, f: p.f || '', u: Number(p.u) || 0, p: Number(p.p) || 0, m: Number(p.m) || 0 }; }));
       if (!Object.keys(m).length) throw new Error('arquivo sem produtos');
       LISTA = m;
       localStorage.setItem(CHAVE_LISTA, JSON.stringify(m));
