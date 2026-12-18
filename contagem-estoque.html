@@ -125,10 +125,9 @@
   <div class="card">
     <details>
       <summary>⚙️ Lista de produtos e outras opções</summary>
-      <div class="ajuda" style="margin-top:10px">Com a lista do App de Gestão carregada, o celular mostra o nome de cada produto ao bipar e avisa quando o código não existe no cadastro. No <b>Wi-Fi da farmácia</b>: toque em <b>1) Baixar lista</b> (o arquivo vai para Downloads) e depois em <b>2) Carregar lista de produtos</b>. Fora da farmácia, use o App de Gestão.</div>
+      <div class="ajuda" style="margin-top:10px">Com a lista do App de Gestão carregada, o celular mostra o nome de cada produto ao bipar e avisa quando o código não existe no cadastro. No <b>Wi-Fi da farmácia</b>: toque em <b>1) Baixar lista</b>, escolha a lista na página que abrir (o arquivo vai para Downloads), volte aqui e depois em <b>2) Carregar lista de produtos</b>. Fora da farmácia, use o App de Gestão.</div>
       <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
-        <a class="btn cinza full" style="text-decoration:none" href="http://192.168.0.200:5000/contagem/produtos?escopo=controlados&amp;baixar=1">⬇ 1) Baixar lista de controlados e antimicrobianos (Wi-Fi da farmácia)</a>
-        <a class="btn cinza full" style="text-decoration:none" href="http://192.168.0.200:5000/contagem/produtos?escopo=todos&amp;baixar=1">⬇ 1) Baixar lista de todos os produtos (Wi-Fi da farmácia)</a>
+        <a class="btn cinza full" style="text-decoration:none" target="_blank" rel="noopener" href="http://192.168.0.200:5000/contagem/baixar-lista">⬇ 1) Baixar lista de produtos (Wi-Fi da farmácia)</a>
         <button class="btn linha full" onclick="document.getElementById('f-lista').click()">📥 2) Carregar lista de produtos</button>
         <input type="file" id="f-lista" style="display:none" onchange="carregarLista(this)">
         <label class="l" for="c-base" style="margin-top:4px">Valor mostrado no topo</label>
