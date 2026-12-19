@@ -678,14 +678,24 @@ input.ro-mk.vazio{color:#94a3b8;font-weight:600}
 
 <!-- ══════════════ MODAL AJUSTE ══════════════ -->
 <div class="modal" id="modal-ajuste">
-  <div class="modal-box" style="max-width:430px">
+  <div class="modal-box" style="max-width:460px">
     <h3><svg class="ic ic-20"><use href="#i-ajuste"/></svg> Ajustar estoque</h3>
     <div class="msub" id="ma-prod"></div>
-    <div class="field"><label>Estoque contado agora</label><input id="ma-qtd" type="number" step="0.001" onkeydown="if(event.key==='Enter')salvarAjuste()"/><div class="hint">Digite a quantidade real que existe. A diferença é registrada no histórico.</div></div>
-    <div class="field"><label>Motivo</label><input id="ma-obs" placeholder="Contagem, perda, vencido, quebra…"/></div>
+    <div class="field"><label>O que você quer fazer?</label>
+      <div class="chips" id="ma-modos">
+        <button type="button" class="chip" data-m="saida" onclick="modoAjuste('saida')">➖ Dar saída</button>
+        <button type="button" class="chip" data-m="entrada" onclick="modoAjuste('entrada')">➕ Dar entrada</button>
+        <button type="button" class="chip" data-m="contagem" onclick="modoAjuste('contagem')">🔢 Informar contagem</button>
+      </div>
+      <div class="hint" id="ma-desc" style="margin-top:8px"></div>
+    </div>
+    <div class="field"><label id="ma-qtd-lab">Quantidade que está saindo</label><input id="ma-qtd" type="number" step="0.001" min="0" oninput="previaAjuste()" onkeydown="if(event.key==='Enter')salvarAjuste()"/><div class="hint" id="ma-prev"></div></div>
+    <div class="field"><label id="ma-obs-lab">Motivo</label>
+      <div class="chips" id="ma-motivos" style="margin-bottom:8px"></div>
+      <input id="ma-obs" placeholder="Ex.: doação para a creche, venda lançada em dobro…" onkeydown="if(event.key==='Enter')salvarAjuste()"/></div>
     <div class="modal-acoes">
       <button class="btn btn-outline" onclick="fecharAjuste()">Cancelar</button>
-      <button class="btn btn-primary" onclick="salvarAjuste()"><svg class="ic"><use href="#i-check"/></svg> Ajustar</button>
+      <button class="btn btn-primary" id="ma-btn" onclick="salvarAjuste()"><svg class="ic"><use href="#i-check"/></svg> Ajustar</button>
     </div>
   </div>
 </div>
@@ -1294,28 +1304,82 @@ async function excluirProduto(id){
 }
 
 /* ══════════════ AJUSTE ══════════════ */
+/* 3 modos: saída (padrão — doação, uso interno, perda…), entrada e contagem (saldo real).
+   O movimento continua gravado como tipo 'ajuste' com observação "Baixa de ajuste" / "Entrada de ajuste",
+   que é o que o estorno e a conferência do histórico usam para saber o sinal. */
+let modoAj = 'saida';
+const MOTIVOS_AJ = {
+  saida:    ['Doação','Uso interno','Vencido','Quebra/avaria','Perda','Correção de erro'],
+  entrada:  ['Correção de erro','Devolução de cliente','Bonificação','Achado na contagem'],
+  contagem: ['Contagem','Inventário']
+};
 function abrirAjuste(id){
   const p = PRODUTOS.find(x=>x.id===id); if(!p) return;
   prodAjustando = id;
   $('ma-prod').textContent = p.descricao + ' — saldo atual: ' + qtdTxt(p.estoque) + ' ' + (p.unidade||'UN');
-  $('ma-qtd').value = nz(p.estoque);
   $('ma-obs').value = '';
+  modoAjuste('saida');
   $('modal-ajuste').classList.add('show');
   setTimeout(()=>{ $('ma-qtd').focus(); $('ma-qtd').select(); }, 120);
+}
+function modoAjuste(m){
+  const p = PRODUTOS.find(x=>x.id===prodAjustando); if(!p) return;
+  modoAj = m;
+  document.querySelectorAll('#ma-modos .chip').forEach(c=>c.classList.toggle('on', c.dataset.m===m));
+  $('ma-qtd-lab').textContent = m==='saida' ? 'Quantidade que está saindo' : m==='entrada' ? 'Quantidade que está entrando' : 'Estoque contado agora';
+  $('ma-qtd').value = m==='contagem' ? nz(p.estoque) : 1;
+  $('ma-obs-lab').textContent = m==='contagem' ? 'Motivo (opcional)' : 'Motivo (obrigatório)';
+  $('ma-desc').textContent = m==='saida'
+    ? 'Tira a quantidade informada do saldo — doação, uso interno, vencido, quebra ou um lançamento que entrou a mais.'
+    : m==='entrada'
+    ? 'Soma a quantidade informada ao saldo — corrige uma venda ou baixa lançada errado, devolução ou bonificação.'
+    : 'Digite o total que existe de fato na prateleira; o sistema calcula a diferença sozinho.';
+  $('ma-motivos').innerHTML = MOTIVOS_AJ[m].map(t=>`<button type="button" class="chip" onclick="motivoAjuste(this)">${esc(t)}</button>`).join('');
+  previaAjuste();
+  $('ma-qtd').focus(); $('ma-qtd').select();
+}
+function motivoAjuste(el){
+  document.querySelectorAll('#ma-motivos .chip').forEach(c=>c.classList.toggle('on', c===el));
+  $('ma-obs').value = el.textContent; $('ma-obs').focus();
+}
+function deltaAjuste(p){
+  const q = nz($('ma-qtd').value);
+  return modoAj==='saida' ? -q : modoAj==='entrada' ? q : q - nz(p.estoque);
+}
+function previaAjuste(){
+  const p = PRODUTOS.find(x=>x.id===prodAjustando); if(!p) return;
+  const un = p.unidade||'UN', d = deltaAjuste(p), novo = nz(p.estoque) + d;
+  const el = $('ma-prev');
+  if(Math.abs(d) < 0.0005){ el.style.color=''; el.textContent = 'Nenhuma alteração no saldo.'; return; }
+  const custo = Math.abs(d) * nz(p.preco_custo);
+  el.style.color = novo < -0.0005 ? '#b3161f' : (d<0 ? '#b45309' : '#15803d');
+  el.innerHTML = `Saldo passa de <b>${qtdTxt(p.estoque)}</b> para <b>${qtdTxt(novo)} ${esc(un)}</b> `
+    + `(${d>0?'+':'−'}${qtdTxt(Math.abs(d))} · ${brl(custo)} a custo)`
+    + (novo < -0.0005 ? '<br/>⚠ Não dá para tirar mais do que existe no estoque.' : '');
 }
 function fecharAjuste(){ fechar('modal-ajuste'); prodAjustando = null; }
 async function salvarAjuste(){
   const p = PRODUTOS.find(x=>x.id===prodAjustando); if(!p) return;
-  const novo = nz($('ma-qtd').value);
-  const delta = novo - nz(p.estoque);
+  const q = nz($('ma-qtd').value);
+  if(q < 0){ toast('Quantidade não pode ser negativa'); return; }
+  if(modoAj!=='contagem' && q <= 0){ toast('Informe a quantidade'); $('ma-qtd').focus(); return; }
+  const delta = deltaAjuste(p);
   if(Math.abs(delta) < 0.0005){ fecharAjuste(); toast('Nada mudou'); return; }
-  await ajustarEstoque(p.id, delta);
-  await inserirMovimento({produto_id:p.id, descricao:p.descricao, tipo:'ajuste',
-    quantidade:Math.abs(delta), preco_unit:nz(p.preco_custo), total:Math.abs(delta)*nz(p.preco_custo),
-    observacao: (delta>0?'Entrada de ajuste: +':'Baixa de ajuste: ') + qtdTxt(delta) + (($('ma-obs').value||'').trim() ? ' — ' + $('ma-obs').value.trim() : '')});
-  fecharAjuste();
-  await carregarProdutos(); await carregarMovimentos(); renderEstoque(); renderMov();
-  toast('Estoque ajustado para ' + qtdTxt(novo));
+  if(nz(p.estoque) + delta < -0.0005){ toast('Saída maior que o estoque atual (' + qtdTxt(p.estoque) + ')'); $('ma-qtd').focus(); return; }
+  const motivo = ($('ma-obs').value||'').trim();
+  if(modoAj!=='contagem' && !motivo){ toast('Informe o motivo'); $('ma-obs').focus(); return; }
+  const btn = $('ma-btn'); btn.disabled = true;
+  try{
+    await ajustarEstoque(p.id, delta);
+    const prefixo = modoAj==='contagem' ? 'Contagem — ' : '';
+    await inserirMovimento({produto_id:p.id, descricao:p.descricao, tipo:'ajuste',
+      quantidade:Math.abs(delta), preco_unit:nz(p.preco_custo), total:Math.abs(delta)*nz(p.preco_custo),
+      observacao: (delta>0?'Entrada de ajuste: +':'Baixa de ajuste: ') + qtdTxt(delta) + ((prefixo||motivo) ? ' — ' + prefixo + motivo : '').replace(/ — $/,'')});
+    const novo = nz(p.estoque) + delta;
+    fecharAjuste();
+    await carregarProdutos(); await carregarMovimentos(); renderEstoque(); renderMov();
+    toast((delta<0?'Saída registrada':'Entrada registrada') + ' — saldo agora ' + qtdTxt(novo));
+  } finally { btn.disabled = false; }
 }
 
 /* ══════════════ BUSCA COMPARTILHADA ══════════════ */
