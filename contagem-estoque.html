@@ -260,15 +260,33 @@ async function ligarCamera(){
   try { const cap = tr.getCapabilities ? tr.getCapabilities() : {}; $('btn-luz').style.display = cap.torch ? '' : 'none';
         if (cap.focusMode && cap.focusMode.includes('continuous')) tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {}); } catch(e){}
   manterTela();
+  const quero = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'itf', 'code_39', 'data_matrix'];
+  detector = null;
   if ('BarcodeDetector' in window) {
     try {
       const sup = await BarcodeDetector.getSupportedFormats();
-      const quero = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'itf', 'code_39', 'data_matrix'];
-      detector = new BarcodeDetector({ formats: quero.filter(f => sup.includes(f)) });
+      const fmts = quero.filter(f => sup.includes(f));
+      if (fmts.includes('ean_13')) detector = new BarcodeDetector({ formats: fmts });
     } catch(e){ detector = null; }
   }
+  // iPhone/Safari (21/12/2026): não tem leitor nativo — usa o ZXing-C++ em WebAssembly com a mesma interface
+  if (!detector) detector = await leitorWasm(quero);
   if (detector) { loopOn = true; laco(); $('cam-msg').textContent = 'Aponte para o código de barras'; }
   else usarZXing(v);
+}
+let _leitorWasm = null;
+function leitorWasm(formats){
+  if (_leitorWasm) return _leitorWasm;
+  $('cam-msg').textContent = 'Carregando leitor…';
+  _leitorWasm = new Promise(res => {
+    const criar = () => { try { res(new window.BarcodeDetectionAPI.BarcodeDetector({ formats })); } catch(e){ res(null); } };
+    if (window.BarcodeDetectionAPI) return criar();
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/barcode-detector@3.2.6/dist/iife/ponyfill.js';
+    s.onload = criar; s.onerror = () => res(null);
+    document.head.appendChild(s);
+  }).then(d => { if (!d) _leitorWasm = null; return d; });
+  return _leitorWasm;
 }
 function pararCamera(){
   loopOn = false;
