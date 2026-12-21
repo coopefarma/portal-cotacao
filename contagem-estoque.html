@@ -327,7 +327,8 @@ function aoLer(raw){
   if (pausado) return;
   const c = normalizar(raw);
   if (!c) return;
-  if (/^\d+$/.test(c) && [8, 13, 14].includes(c.length) && !eanValido(c)) return;
+  // código interno de 8 dígitos (folha de fracionados) não tem dígito verificador de EAN: aceita se está na lista
+  if (/^\d+$/.test(c) && [8, 13, 14].includes(c.length) && !eanValido(c) && !(LISTA && LISTA[c] && String(LISTA[c].c) === c)) return;
   if (c === ignorar.c) {
     if (Date.now() - ignorar.visto < 800) { ignorar.visto = Date.now(); return; }
     ignorar = { c: '', visto: 0 };
@@ -477,7 +478,10 @@ function carregarLista(inp){
       const j = JSON.parse(r.result);
       const arr = j.produtos || j;
       const m = {};
-      arr.forEach(p => (p.e || []).forEach(e => { m[e] = { n: p.n, c: p.c, k: !!p.k, f: p.f || '', u: Number(p.u) || 0, p: Number(p.p) || 0, m: Number(p.m) || 0 }; }));
+      const reg = p => ({ n: p.n, c: p.c, k: !!p.k, f: p.f || '', u: Number(p.u) || 0, p: Number(p.p) || 0, m: Number(p.m) || 0 });
+      arr.forEach(p => (p.e || []).forEach(e => { m[e] = reg(p); }));
+      // 21/12/2026: também pelo código interno digitado (fracionados sem código de barras); o código de barras tem prioridade
+      arr.forEach(p => { const k = String(p.c || ''); if (k && !m[k]) m[k] = reg(p); });
       if (!Object.keys(m).length) throw new Error('arquivo sem produtos');
       LISTA = m;
       localStorage.setItem(CHAVE_LISTA, JSON.stringify(m));
@@ -528,6 +532,8 @@ function exportarInova(){
 }
 
 render();
+// pede ao navegador para não apagar os dados deste app quando faltar espaço (21/12/2026)
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
 if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostname)) $('lista-info').innerHTML += '<br>⚠️ Abra este app pelo endereço https:// — sem isso o Chrome bloqueia a câmera.';
 </script>
 </body>
