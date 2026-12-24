@@ -348,12 +348,39 @@ let wake = null;
 async function manterTela(){ try { if ('wakeLock' in navigator) wake = await navigator.wakeLock.request('screen'); } catch(e){} }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && stream) manterTela(); });
 let ac = null;
-function bip(){
-  try { navigator.vibrate && navigator.vibrate(70); } catch(e){}
+// 23/12/2026 — iPhone: o Safari só libera o som depois de um toque na tela, e o som da página é cortado pela chave
+// do silencioso. Por isso: libera o áudio no primeiro toque, pede a sessão de áudio "playback" (toca mesmo no
+// silencioso, iOS 17+), retoma o áudio se ele estiver suspenso, e pisca a tela (iPhone não vibra pela página).
+function audioPronto(){
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e){}
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state !== 'running') ac.resume();
+    if (!audioPronto.ok) {   // som mudo de 1 amostra: destrava o áudio no iOS
+      const b = ac.createBuffer(1, 1, 22050), s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start(0);
+      audioPronto.ok = true;
+    }
+  } catch(e){}
+}
+['touchstart', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, audioPronto, {passive: true, capture: true}));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ac && ac.state !== 'running') { try { ac.resume(); } catch(e){} } });
+function piscar(){
+  try {
+    let f = document.getElementById('flash-bip');
+    if (!f) { f = document.createElement('div'); f.id = 'flash-bip';
+      f.style.cssText = 'position:fixed;inset:0;background:rgba(34,197,94,.35);pointer-events:none;z-index:99999;opacity:0;transition:opacity .25s';
+      document.body.appendChild(f); }
+    f.style.transition = 'none'; f.style.opacity = '1';
+    requestAnimationFrame(() => requestAnimationFrame(() => { f.style.transition = 'opacity .35s'; f.style.opacity = '0'; }));
+  } catch(e){}
+}
+function bip(){
+  try { navigator.vibrate && navigator.vibrate(70); } catch(e){}
+  piscar();
+  try {
+    audioPronto();
     const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = 1450;
-    g.gain.setValueAtTime(.18, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .13);
+    g.gain.setValueAtTime(.25, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .13);
     o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + .14);
   } catch(e){}
 }
