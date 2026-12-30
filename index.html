@@ -362,6 +362,7 @@ body{font-family:'Inter',sans-serif;background:#f5f7fa;color:#1a1a2e}
           <button class="btn btn-outline" id="btn-disparar" onclick="abrirDisparar()">📲 Disparar</button>
           <button class="btn btn-outline" id="btn-fechar-cot" style="display:none" onclick="toggleFecharCotacao()"></button>
           <button class="btn btn-outline" id="btn-autocotar" style="display:none" onclick="abrirAutoCotar()">⚡ Auto-cotar</button>
+          <button class="btn btn-outline" id="btn-mercadofarma" style="display:none" onclick="abrirMercadoFarma()">🛒 Mercado Farma</button>
           <button class="btn btn-primary" onclick="irPara('comparacao')">📊 Ranking</button>
         </div>
       </div>
@@ -473,6 +474,21 @@ body{font-family:'Inter',sans-serif;background:#f5f7fa;color:#1a1a2e}
   </div>
 </div>
 <!-- MODAL AUTO-COTAR -->
+<div class="modal-overlay" id="modal-mf">
+  <div class="modal" style="max-width:1100px;width:95vw">
+    <div class="modal-titulo">🛒 Importar do Mercado Farma</div>
+    <div style="font-size:12px;color:#64748b;margin-bottom:10px">Cada laboratório + distribuidora entra na cotação como um respondente, por exemplo <b>EMS · Nazária (Mercado Farma)</b>. Importar de novo substitui os preços do Mercado Farma desta cotação.</div>
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+      <label class="btn btn-outline" style="cursor:pointer">📂 Selecionar planilha<input type="file" id="mmf-inp" accept=".xlsx,.xls" style="display:none" onchange="lerMercadoFarma(this)"/></label>
+      <span style="font-size:12px;color:#475569">Preço do portal <b>sem ST</b>, a mesma base das outras respostas.</span>
+    </div>
+    <div id="mmf-corpo" style="max-height:55vh;overflow:auto"></div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px">
+      <button class="btn btn-outline" onclick="fecharModal('modal-mf')">Cancelar</button>
+      <button class="btn btn-primary" id="mmf-ok" onclick="confirmarMercadoFarma()" disabled>✅ Lançar na cotação</button>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="modal-autocotar">
   <div class="modal" style="max-width:780px">
     <div class="modal-titulo">⚡ Auto-cotar por OLs</div>
@@ -819,6 +835,8 @@ async function carregarDetalhe(id){
     if(btnD)btnD.style.display=fechada?'none':'inline-flex';
     const btnA=document.getElementById('btn-autocotar');
     if(btnA)btnA.style.display=fechada?'none':'inline-flex';
+    const btnMF=document.getElementById('btn-mercadofarma');
+    if(btnMF)btnMF.style.display=fechada?'none':'inline-flex';
   }
   if(!links||links.length===0){
     el.innerHTML=`<div class="empty" style="grid-column:1/-1">Nenhum fornecedor acionado ainda.<br>Clique em <b>📲 Disparar</b> para enviar os links.</div>`;return;
@@ -2003,6 +2021,112 @@ async function deletarOL(fornId, fornNome){
   carregarFornecedores();
 }
 
+// ==== MERCADO FARMA (30/12/2026) ====
+// Importa a planilha com os preços do portal (EMS, Nova Química…) e lança como resposta de cotação.
+// Cada "laboratório · distribuidora" vira um fornecedor INATIVO (não aparece no Disparar).
+const MF_SUFIXO='(Mercado Farma)';
+let mfState={linhas:[],cotId:null};
+const _mfNorm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
+const _mfEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function _mfNum(v){
+  if(typeof v==='number')return v;
+  let t=String(v??'').replace(/[^\d,.]/g,'');if(!t)return null;
+  if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');
+  const n=parseFloat(t);return isNaN(n)?null:n;
+}
+function abrirMercadoFarma(){
+  mfState={linhas:[],cotId:cotacaoId};
+  document.getElementById('mmf-corpo').innerHTML='<div class="empty">Selecione a planilha do Mercado Farma.</div>';
+  document.getElementById('mmf-ok').disabled=true;
+  abrirModal('modal-mf');
+}
+function lerMercadoFarma(inp){
+  const file=inp.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=async e=>{
+    try{
+      const wb=XLSX.read(e.target.result,{type:'array'});
+      const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});
+      const h=rows.findIndex(r=>r.some(c=>_mfNorm(c)==='PRODUTO DA COTACAO'));
+      if(h<0)throw new Error('não achei a coluna "Produto da cotação"');
+      const col=n=>rows[h].findIndex(c=>_mfNorm(c)===n);
+      const c={prod:col('PRODUTO DA COTACAO'),ean:col('EAN'),desc:col('DESCRICAO NO PORTAL'),lab:col('LABORATORIO'),dist:col('DISTRIBUIDORA'),preco:col('PRECO'),est:col('ESTOQUE')};
+      const falta=['prod','lab','dist','preco'].filter(k=>c[k]<0);
+      if(falta.length)throw new Error('faltam colunas na planilha: '+falta.join(', '));
+      const{data:itens,error}=await sb.from('cotacao_itens').select('*').eq('cotacao_id',mfState.cotId);
+      if(error)throw error;
+      const porDesc=new Map((itens||[]).map(i=>[_mfNorm(i.descricao),i]));
+      const g=(r,k)=>c[k]>=0?r[c[k]]:'';
+      mfState.linhas=rows.slice(h+1).filter(r=>String(r[c.prod]).trim()).map(r=>{
+        const item=porDesc.get(_mfNorm(r[c.prod]))||null;
+        const l={prod:String(r[c.prod]).trim(),item,ean:String(g(r,'ean')).trim(),desc:String(g(r,'desc')).trim(),lab:String(r[c.lab]).trim(),dist:String(r[c.dist]).trim(),
+          preco:_mfNum(r[c.preco]),est:_mfNum(g(r,'est')),aviso:''};
+        const qtd=item?.quantidade||1,ult=item?.ultimo_preco||0;
+        if(!item)l.aviso='produto não está nesta cotação';
+        else if(!(l.preco>0))l.aviso='sem preço';
+        else if(ult>0&&l.preco<ult*0.25)l.aviso='preço suspeito (muito abaixo do último)';
+        else if(l.est!=null&&l.est<qtd)l.aviso=`estoque ${l.est} menor que o pedido (${qtd})`;
+        l.ok=!l.aviso;
+        return l;
+      });
+      renderMercadoFarma();
+    }catch(err){toast('Erro ao ler a planilha: '+err.message,'err');}
+    inp.value='';
+  };
+  reader.readAsArrayBuffer(file);
+}
+function renderMercadoFarma(){
+  const L=mfState.linhas;if(!L.length)return;
+  const n=L.filter(l=>l.ok).length;
+  document.getElementById('mmf-ok').disabled=!n;
+  document.getElementById('mmf-ok').textContent=`✅ Lançar ${n} preço(s) na cotação`;
+  document.getElementById('mmf-corpo').innerHTML=`<table class="comp-table"><thead><tr><th></th><th>Produto da cotação</th><th>No portal</th><th>Respondente</th><th class="num">Preço sem ST</th><th class="num">Estoque</th></tr></thead><tbody>${L.map((l,i)=>{
+    const trava=!l.item||!(l.preco>0);
+    return `<tr style="${l.aviso?'background:#fffbeb':''}"><td><input type="checkbox" ${l.ok?'checked':''} ${trava?'disabled':''} onchange="mfState.linhas[${i}].ok=this.checked;renderMercadoFarma()"/></td>
+      <td style="font-weight:600">${_mfEsc(l.prod)}${l.aviso?`<div style="font-size:10px;color:#b45309;font-weight:700">⚠️ ${_mfEsc(l.aviso)}</div>`:''}</td>
+      <td style="font-size:11px;color:#64748b">${_mfEsc(l.desc)}<br>${_mfEsc(l.ean)}</td>
+      <td style="font-size:12px">${_mfEsc(l.lab)} · ${_mfEsc(l.dist)}</td>
+      <td style="text-align:right;font-weight:700;color:#15a563;white-space:nowrap">${l.preco>0?fmtR(l.preco):'—'}</td>
+      <td style="text-align:right">${l.est??'—'}</td></tr>`;}).join('')}</tbody></table>`;
+}
+async function confirmarMercadoFarma(){
+  const btn=document.getElementById('mmf-ok');if(btn.disabled)return;btn.disabled=true;
+  const cot=mfState.cotId;
+  try{
+    const sel=mfState.linhas.filter(l=>l.ok&&l.item&&l.preco>0);
+    const nomeDe=l=>`${l.lab} · ${l.dist} ${MF_SUFIXO}`;
+    const nomes=[...new Set(sel.map(nomeDe))];
+    const{data:forns,error:e0}=await sb.from('fornecedores').select('id,nome');if(e0)throw e0;
+    const ids=new Map();
+    (forns||[]).forEach(f=>{if(String(f.nome||'').endsWith(MF_SUFIXO))ids.set(_mfNorm(f.nome),f.id);});
+    const novos=nomes.filter(n=>!ids.has(_mfNorm(n)));
+    if(novos.length){
+      const{data:cri,error}=await sb.from('fornecedores').insert(novos.map(n=>({nome:n,distribuidora:n.replace(' '+MF_SUFIXO,'').split(' · ')[1]||null,ativo:false}))).select('id,nome');
+      if(error)throw error;(cri||[]).forEach(f=>ids.set(_mfNorm(f.nome),f.id));
+    }
+    // Mesmo produto e mesmo respondente repetido na planilha: fica o menor preço.
+    const resp=new Map();
+    sel.forEach(l=>{const f=ids.get(_mfNorm(nomeDe(l))),k=f+'|'+l.item.id,pr=l.preco;
+      if(!resp.has(k)||pr<resp.get(k).preco)resp.set(k,{cotacao_id:cot,fornecedor_id:f,item_id:l.item.id,preco:pr});});
+    const{error:e1}=await sb.from('cotacao_respostas').upsert([...resp.values()],{onConflict:'cotacao_id,fornecedor_id,item_id',ignoreDuplicates:false});if(e1)throw e1;
+    // Tira os preços do Mercado Farma de uma importação anterior que não vieram nesta.
+    const{data:links,error:e2}=await sb.from('cotacao_links').select('id,fornecedor_id').eq('cotacao_id',cot).in('fornecedor_id',[...ids.values()]);if(e2)throw e2;
+    for(const f of new Set((links||[]).map(l=>l.fornecedor_id))){
+      const{data:ant,error}=await sb.from('cotacao_respostas').select('item_id').eq('cotacao_id',cot).eq('fornecedor_id',f);if(error)throw error;
+      const velhos=(ant||[]).map(a=>a.item_id).filter(i=>!resp.has(f+'|'+i));
+      if(velhos.length){const{error:e3}=await sb.from('cotacao_respostas').delete().eq('cotacao_id',cot).eq('fornecedor_id',f).in('item_id',velhos);if(e3)throw e3;}
+    }
+    const usados=[...new Set([...resp.values()].map(r=>r.fornecedor_id))],agora=new Date().toISOString();
+    const comLink=new Set((links||[]).map(l=>l.fornecedor_id));
+    const semLink=usados.filter(f=>!comLink.has(f));
+    if(semLink.length){const{error}=await sb.from('cotacao_links').insert(semLink.map(f=>({cotacao_id:cot,fornecedor_id:f,token:crypto.randomUUID(),status:'respondido',respondido_em:agora})));if(error)throw error;}
+    const reLink=(links||[]).filter(l=>usados.includes(l.fornecedor_id)).map(l=>l.id);
+    if(reLink.length){const{error}=await sb.from('cotacao_links').update({status:'respondido',respondido_em:agora}).in('id',reLink);if(error)throw error;}
+    fecharModal('modal-mf');
+    toast(`✅ ${resp.size} preço(s) do Mercado Farma lançados em ${usados.length} respondente(s)!`,'ok');
+    carregarDetalhe(cot);
+  }catch(err){toast('Erro ao lançar: '+err.message,'err');btn.disabled=false;}
+}
 // AUTO-COTAR
 let autoState={itens:[],fornecedores:{},matches:{}};
 function getBestTier(olItem,qty){
