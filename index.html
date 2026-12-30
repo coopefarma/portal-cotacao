@@ -2101,7 +2101,7 @@ async function confirmarMercadoFarma(){
     (forns||[]).forEach(f=>{if(String(f.nome||'').endsWith(MF_SUFIXO))ids.set(_mfNorm(f.nome),f.id);});
     const novos=nomes.filter(n=>!ids.has(_mfNorm(n)));
     if(novos.length){
-      const{data:cri,error}=await sb.from('fornecedores').insert(novos.map(n=>({nome:n,distribuidora:n.replace(' '+MF_SUFIXO,'').split(' · ')[1]||null,ativo:false}))).select('id,nome');
+      const{data:cri,error}=await sb.from('fornecedores').insert(novos.map(n=>({nome:n,distribuidora:n.replace(' '+MF_SUFIXO,'').split(' · ')[1]||null,whatsapp:'',ativo:false}))).select('id,nome');
       if(error)throw error;(cri||[]).forEach(f=>ids.set(_mfNorm(f.nome),f.id));
     }
     // Mesmo produto e mesmo respondente repetido na planilha: fica o menor preço.
